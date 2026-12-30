@@ -6,55 +6,76 @@ external assets. The Tauri shell in `src-tauri/` hosts the same UI in a
 native window; it is **scaffolded but not yet compiled** (the authoring
 VM has no Rust toolchain), so first build happens on Windows — see below.
 
-## Launch now (browser harness)
-
-From the repo root, either open the file directly:
+## Launch (exact steps, PowerShell)
 
 ```powershell
-start apps\desktop\index.html
-```
-
-or serve it (recommended; matches the Tauri dev URL):
-
-```powershell
+cd C:\Users\maxch\nexus
+git pull
 cd apps\desktop
 node serve.mjs
-# open http://localhost:1420
 ```
 
-The harness has five views: **Run** (objective composer, agent DAG with
-live node states, streaming output console, latency/token stats, run
-history), **Agents**, **Memory** (Project Brain notes), **Verification**
-(evidence-based claim report demo), and **Settings** (endpoint, model,
-mode, temperature, max tokens, thinking on/off). Settings, history and
-notes persist in browser localStorage. No API keys are stored.
+Then open **http://localhost:1420** in your browser. Leave the
+PowerShell window running while you use the app; Ctrl+C stops it.
+You should see "What should we work on?" with the NEXUS composer.
 
-## Speed: why it feels fast now
+Troubleshooting:
 
-Earlier runs took 48–85s per step: Qwen3's thinking mode on CPU, with
-nothing shown until the full answer arrived. The harness fixes both:
+- **Old interface still showing?** Hard-refresh the page with
+  **Ctrl+F5** (the browser cached the previous UI).
+- **Page won't load at all?** Check `node serve.mjs` is still running
+  and printed `NEXUS harness at http://localhost:1420`. If port 1420
+  is busy, run `node serve.mjs 1421` and open http://localhost:1421.
+- **No Node?** Opening the file directly also works:
+  `start apps\desktop\index.html` from the repo root. (Serving is
+  preferred — it matches the Tauri dev URL.)
+- **Sidebar says "Ollama unreachable"?** Start Ollama (`ollama serve`,
+  model pulled: `ollama pull qwen3:4b`). If it is running but the
+  browser is blocked (CORS), restart Ollama with the environment
+  variable `OLLAMA_ORIGINS=*` set. Or pick the **mock** model in the
+  composer for an instant offline run.
 
-- **Streaming** — tokens render as the model produces them (Ollama
-  native `/api/chat` with `stream: true`), so first output appears in
-  seconds.
-- **Thinking off by default** (`think: false`) — toggle it in Run or
-  Settings when you want deeper reasoning and accept the wait.
-- **Output capped** at 256 tokens/step by default (`num_predict`),
-  temperature 0.7 — adjust in Settings.
+## The interface
 
-More speed tips:
+Modelled on a clean chat-harness layout:
 
-- Smaller models are much faster on CPU: `ollama pull qwen3:1.7b`,
-  then set the model in Settings.
-- Keep the model warm: the first call after `ollama serve` includes
-  model load time.
-- Mock mode (Run → Mode) exercises the full UI offline, instantly.
+- **Sidebar** — NEXUS wordmark, New run, Projects, and **Recents**:
+  your real run history (browser localStorage), searchable, click to
+  reopen any run. Provider status and your user row (settings) sit at
+  the bottom.
+- **Chat | Work toggle** — Chat is a single model reply; Work runs
+  the research → plan → summary agent DAG, each step streaming into
+  the thread with its latency.
+- **Composer** — objective input with approval mode
+  (**Approve for me** runs immediately; **Ask me** confirms before
+  each run) and the **model + reasoning effort** selector:
+  `qwen3:4b`, `qwen3:1.7b`, `llama3.1`, or offline `mock`, at
+  Low / Medium / High / Extra High effort.
+- **Choose project / Files / Plugins** pills — project selection is
+  live for the nexus repo; Files and Plugins are honestly labelled
+  roadmap.
 
-Ollama setup: `ollama serve` with the model pulled
-(`ollama pull qwen3:4b`). If the browser blocks the local call (CORS),
-restart Ollama with the environment variable `OLLAMA_ORIGINS=*` set.
-The sidebar provider status tells you whether Ollama is reachable and
-whether the selected model is pulled.
+Settings (model, effort, approval mode, endpoint) persist in
+localStorage. No API keys are stored. Edit the endpoint via the
+settings popover (click your name in the sidebar).
+
+## Reasoning effort and speed
+
+Effort maps to real Ollama parameters:
+
+| Effort     | Thinking | Max tokens/step |
+|------------|----------|-----------------|
+| Low        | off      | 128             |
+| Medium     | off      | 256             |
+| High       | on       | 512             |
+| Extra High | on       | 1024            |
+
+Earlier runs took 48–242s per step: Qwen3 thinking mode on CPU, with
+nothing shown until the full answer arrived. The harness streams
+tokens live (Ollama native `/api/chat`, `stream: true`) and defaults
+to Medium (thinking off), so first output appears in seconds. More
+speed: `qwen3:1.7b` is much faster on CPU; the first call after
+`ollama serve` includes model load time.
 
 ## Native desktop shell (Tauri 2) — build on Windows
 
@@ -90,9 +111,9 @@ Notes for the first build:
 
 ## Honest status
 
-Working: harness UI, streaming local-model runs, mock mode, settings /
-history / notes persistence, provider health check.
-Demo/illustrative: Agents list describes the demo DAG; Verification
-view uses illustrative claim data mirroring the core package logic.
-Not yet: compiled native shell, cloud providers in the UI, checkpoint
-resume in the UI, SQLite memory.
+Working: chat/work harness UI, streaming local-model runs, model +
+effort selection, approval modes, run history, provider health check,
+mock mode.
+Roadmap (labelled in the UI): Files attachments, Plugins/MCP, voice
+input, sharing, multi-project workspaces, compiled native shell,
+cloud providers in the UI, checkpoint resume in the UI.

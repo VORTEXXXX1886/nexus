@@ -5,331 +5,432 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NEXUS — Agentic Execution Harness</title>
 <style>
-  :root{color-scheme:dark;--bg:#0a0e16;--panel:#101827;--panel2:#0d1424;--line:#1f2c47;
-    --text:#e8eefc;--muted:#8fa1c2;--faint:#5d6f92;--accent:#5eead4;--accent-dim:#134e4a;
-    --amber:#fbbf24;--red:#f87171;--green:#34d399;--radius:12px}
+  :root{
+    --side:#171717; --side-hover:#212121; --bg:#212121; --card:#2f2f2f; --card2:#262626;
+    --line:rgba(255,255,255,.09); --text:#ececec; --muted:#b4b4b4; --faint:#8e8e8e;
+    --accent:#5eead4; --danger:#f87171; --amber:#fbbf24;
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
-  .app{display:flex;min-height:100vh}
-  aside{width:232px;flex:0 0 232px;background:var(--panel);border-right:1px solid var(--line);
-    display:flex;flex-direction:column;padding:20px 14px;gap:6px}
-  .logo{font-size:22px;font-weight:800;letter-spacing:.35em;padding:2px 10px 0}
-  .tagline{font-size:11px;color:var(--muted);padding:2px 10px 18px;line-height:1.5}
-  nav{display:flex;flex-direction:column;gap:2px}
-  nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;
-    color:var(--muted);font:inherit;font-size:14px;padding:10px;border-radius:8px;cursor:pointer}
-  nav button:hover{background:var(--panel2);color:var(--text)}
-  nav button.active{background:var(--accent-dim);color:var(--accent);font-weight:600}
-  nav .ico{width:18px;text-align:center;font-size:14px}
-  .side-foot{margin-top:auto;border-top:1px solid var(--line);padding:14px 10px 0;font-size:12px;color:var(--muted)}
-  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--faint);margin-right:7px;vertical-align:1px}
-  .dot.ok{background:var(--green)} .dot.bad{background:var(--red)} .dot.busy{background:var(--amber)}
-  .side-foot .row{margin:5px 0;word-break:break-all}
-  main{flex:1;min-width:0;padding:26px 30px 60px;max-width:1060px}
-  h2{margin:0 0 4px;font-size:20px}
-  .sub{color:var(--muted);font-size:13px;margin:0 0 20px;line-height:1.55}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
-  .card h3{margin:0 0 12px;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
-  label{display:block;font-size:12px;color:var(--muted);margin:12px 0 4px}
-  input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);
-    background:var(--panel2);color:var(--text);font:inherit;font-size:14px}
-  textarea{resize:vertical}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
-  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 16px}
-  button.primary{margin-top:16px;padding:12px 26px;border:0;border-radius:10px;background:var(--accent);
-    color:#04241d;font:inherit;font-weight:700;cursor:pointer}
-  button.primary:disabled{opacity:.45;cursor:default}
-  button.ghost{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;
-    padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
-  button.ghost:hover{color:var(--text)}
-  .meta{color:var(--muted);font-size:12px;line-height:1.6}
-  .status-line{margin-top:14px;font-size:13px;color:var(--muted)}
-  .status-line.error{color:var(--red)} .status-line.ok{color:var(--green)}
-  .dag{display:flex;align-items:stretch;overflow-x:auto;padding:6px 2px}
-  .node{min-width:150px;flex:1;background:var(--panel2);border:1px solid var(--line);
-    border-radius:var(--radius);padding:14px;text-align:center}
-  .node .name{font-weight:700;text-transform:capitalize}
-  .node .state{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-top:4px}
-  .node .stat{font-size:11px;color:var(--muted);margin-top:8px;min-height:14px}
-  .node.running{border-color:var(--amber)} .node.running .state{color:var(--amber)}
-  .node.done{border-color:var(--accent)} .node.done .state{color:var(--accent)}
-  .node.failed{border-color:var(--red)} .node.failed .state{color:var(--red)}
-  .node .pulse{display:none;width:8px;height:8px;border-radius:50%;background:var(--amber);
-    margin:0 auto 8px;animation:pulse 1s infinite alternate}
-  .node.running .pulse{display:block}
-  @keyframes pulse{from{opacity:.25}to{opacity:1}}
-  .connector{flex:0 0 34px;align-self:center;text-align:center;color:var(--faint);font-size:18px}
-  .console{background:#070b12;border:1px solid var(--line);border-radius:var(--radius);padding:16px;
-    font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.65;
-    white-space:pre-wrap;word-break:break-word;max-height:460px;overflow-y:auto}
-  .console .step-head{color:var(--accent);font-weight:700}
-  .console .step-meta{color:var(--faint)} .console .err{color:var(--red)}
-  .console:empty::after{content:"Run output streams here, token by token.";color:var(--faint)}
-  .item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:var(--panel2)}
-  .item .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-  .item .title{font-weight:600;font-size:14px}
-  .badge{font-size:11px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
-  .badge.ok{color:var(--green);border-color:var(--green)}
-  .badge.bad{color:var(--red);border-color:var(--red)}
-  .badge.warn{color:var(--amber);border-color:var(--amber)}
-  .empty{color:var(--faint);font-size:13px;padding:8px 0}
-  .view{display:none} .view.active{display:block}
-  @media (max-width:760px){.app{flex-direction:column}
-    aside{width:100%;flex:none;flex-direction:row;flex-wrap:wrap;align-items:center}
-    nav{flex-direction:row;flex-wrap:wrap}.side-foot{display:none}
-    main{padding:20px 16px 50px}.grid2,.grid3{grid-template-columns:1fr}}
+  html,body{height:100%}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);display:flex;overflow:hidden}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#3d3d3d;border-radius:8px}
+
+  /* ---------- Sidebar ---------- */
+  #sidebar{width:264px;flex:0 0 264px;background:var(--side);display:flex;flex-direction:column;padding:10px 8px;gap:2px}
+  .side-top{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 10px}
+  .wordmark{font-size:17px;font-weight:650;letter-spacing:.14em;display:flex;align-items:center;gap:5px}
+  .wordmark .chev{color:var(--muted);font-size:12px;letter-spacing:0}
+  .icon-btn{width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+  .icon-btn:hover{background:var(--side-hover);color:var(--text)}
+  .nav-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:10px;font-size:14px}
+  .nav-row:hover{background:var(--side-hover)}
+  .nav-row.active{background:#2a2a2a}
+  .side-label{font-size:12px;color:var(--faint);padding:16px 10px 6px}
+  .folder{color:var(--muted)} .folder .count{margin-left:auto;font-size:11px;color:var(--faint)}
+  #searchBox{display:none;margin:4px 2px 8px}
+  #searchBox input{width:100%;background:#262626;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:8px 10px;outline:none}
+  #recents{overflow-y:auto;flex:1;min-height:60px}
+  .recent{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:10px;font-size:14px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .recent:hover{background:var(--side-hover)}
+  .recent small{display:block;color:var(--faint);font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .recent .badge{float:right;font-size:10px;padding:1px 6px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+  .badge.pass{color:var(--accent)} .badge.fail{color:var(--danger)}
+  .empty-note{color:var(--faint);font-size:13px;padding:6px 10px}
+  .side-bottom{border-top:1px solid var(--line);padding-top:8px}
+  .provider{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:12px;color:var(--muted)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:0 0 8px}
+  .dot.ok{background:var(--accent)} .dot.bad{background:var(--danger)} .dot.warn{background:var(--amber)}
+  .user-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:10px;font-size:14px}
+  .user-row:hover{background:var(--side-hover)}
+  .avatar{width:28px;height:28px;border-radius:50%;background:#7c3aed;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:0 0 28px}
+  .user-row .gear{margin-left:auto;color:var(--faint)}
+
+  /* ---------- Main ---------- */
+  #main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+  .topbar{display:flex;align-items:center;justify-content:center;padding:12px 16px;position:relative}
+  .pill-toggle{display:flex;background:#171717;border-radius:99px;padding:3px}
+  .pill-toggle button{padding:7px 34px;border-radius:99px;font-size:14px;color:var(--muted)}
+  .pill-toggle button.active{background:#3a3a3a;color:var(--text);font-weight:600}
+  .top-right{position:absolute;right:16px;display:flex;gap:4px;align-items:center}
+  .menu-btn{display:none}
+  #scroll{flex:1;overflow-y:auto}
+  .centre{max-width:768px;margin:0 auto;padding:0 20px;width:100%}
+  #emptyState{padding-top:16vh;text-align:center}
+  #emptyState h1{font-size:32px;font-weight:550;margin:0 0 34px}
+  #thread{padding:24px 0 30px;display:none;flex-direction:column;gap:22px}
+  .msg-user{align-self:flex-end;background:#303030;border-radius:22px;padding:12px 18px;max-width:75%;line-height:1.55;white-space:pre-wrap}
+  .msg-agent{line-height:1.65}
+  .step-label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;gap:10px;align-items:center;margin-bottom:6px}
+  .step-label .lat{font-weight:400;letter-spacing:0;text-transform:none;color:var(--faint)}
+  .step-label .state{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+  .step-label .state.running{background:var(--amber);animation:pulse 1s infinite}
+  .step-label .state.done{background:var(--accent)} .step-label .state.failed{background:var(--danger)}
+  @keyframes pulse{50%{opacity:.35}}
+  .msg-agent .body{white-space:pre-wrap;word-wrap:break-word}
+  .msg-agent .body code{background:#171717;padding:1px 5px;border-radius:5px;font-size:.92em}
+  .sys-note{color:var(--muted);font-size:13px;line-height:1.6}
+  .sys-note.error{color:var(--danger)}
+
+  /* ---------- Composer ---------- */
+  #composerWrap{padding:10px 20px 26px}
+  .composer{max-width:768px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:14px 14px 10px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+  .composer textarea{width:100%;background:none;border:0;outline:none;resize:none;color:var(--text);font:inherit;font-size:16px;line-height:1.5;padding:4px 8px;max-height:180px}
+  .composer textarea::placeholder{color:var(--faint)}
+  .composer-row{display:flex;align-items:center;gap:6px;margin-top:6px}
+  .round-btn{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);flex:0 0 36px}
+  .round-btn:hover{background:#3d3d3d;color:var(--text)}
+  .approve-btn{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);padding:8px 10px;border-radius:99px}
+  .approve-btn:hover{background:#3d3d3d;color:var(--text)}
+  .spacer{flex:1}
+  .model-btn{display:flex;align-items:baseline;gap:7px;padding:8px 10px;border-radius:99px;font-size:14px}
+  .model-btn:hover{background:#3d3d3d}
+  .model-btn .effort{color:var(--faint)}
+  #sendBtn{background:#fff;color:#000;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;font-size:17px;font-weight:700}
+  #sendBtn:disabled{opacity:.35;cursor:default}
+  #stopBtn{display:none;background:#fff;color:#000;width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;flex:0 0 36px;font-size:13px}
+  .under-pills{max-width:768px;margin:12px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+  .under-pill{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:14px;color:var(--muted);background:rgba(255,255,255,.02)}
+  .under-pill:hover{background:#2a2a2a;color:var(--text)}
+  .foot-note{max-width:768px;margin:14px auto 0;text-align:center;color:var(--faint);font-size:12px}
+
+  /* ---------- Menus / popovers ---------- */
+  .menu{position:absolute;background:#2f2f2f;border:1px solid var(--line);border-radius:16px;padding:6px;min-width:230px;box-shadow:0 16px 44px rgba(0,0,0,.5);z-index:50;display:none}
+  .menu.open{display:block}
+  .menu h4{margin:8px 10px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:650}
+  .menu button.item{display:flex;width:100%;text-align:left;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;font-size:14px}
+  .menu button.item:hover{background:#3d3d3d}
+  .menu button.item .tick{margin-left:auto;color:var(--accent);visibility:hidden}
+  .menu button.item.selected .tick{visibility:visible}
+  .menu button.item small{display:block;color:var(--faint);font-size:11px}
+  .menu .sep{height:1px;background:var(--line);margin:6px 4px}
+  .menu label{display:block;font-size:12px;color:var(--muted);margin:8px 10px 4px}
+  .menu input[type=text]{width:calc(100% - 20px);margin:0 10px 8px;background:#212121;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:8px 10px;outline:none}
+  #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#111;border:1px solid var(--line);color:var(--text);padding:11px 18px;border-radius:14px;font-size:14px;display:none;z-index:60;max-width:88vw;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.5)}
+
+  @media (max-width:820px){
+    #sidebar{position:fixed;inset:0 auto 0 0;z-index:40;transform:translateX(-100%);transition:transform .2s}
+    #sidebar.open{transform:none;box-shadow:20px 0 50px rgba(0,0,0,.5)}
+    .menu-btn{display:inline-flex;position:absolute;left:12px}
+    #emptyState{padding-top:9vh} #emptyState h1{font-size:26px}
+    .pill-toggle button{padding:7px 22px}
+  }
 </style>
 </head>
 <body>
-<div class="app">
-  <aside>
-    <div><div class="logo">NEXUS</div>
-    <div class="tagline">Model-independent agentic execution harness</div></div>
-    <nav id="nav">
-      <button data-view="run" class="active"><span class="ico">▶</span>Run</button>
-      <button data-view="agents"><span class="ico">⬡</span>Agents</button>
-      <button data-view="memory"><span class="ico">▦</span>Memory</button>
-      <button data-view="verification"><span class="ico">✓</span>Verification</button>
-      <button data-view="settings"><span class="ico">⚙</span>Settings</button>
-    </nav>
-    <div class="side-foot">
-      <div class="row"><span class="dot" id="provider-dot"></span><span id="provider-status">Provider not checked</span></div>
-      <div class="row" id="provider-detail"></div>
-      <div class="row" style="color:var(--faint)">Browser harness demo — native Tauri shell is roadmap phase 8.</div>
+
+<aside id="sidebar">
+  <div class="side-top">
+    <div class="wordmark">NEXUS <span class="chev">▾</span></div>
+    <div>
+      <button class="icon-btn" id="bellBtn" title="Notifications">🔔</button>
+      <button class="icon-btn" id="searchBtn" title="Search run history">🔍</button>
     </div>
-  </aside>
-  <main>
-    <section class="view active" id="view-run">
-      <h2>Run</h2>
-      <p class="sub">Objective → research → plan → summary task DAG, streamed live from your
-        local model. Thinking is <b>off</b> by default and output is capped, so first tokens
-        arrive in seconds rather than after a minute of silent reasoning.</p>
-      <div class="card">
-        <h3>Objective</h3>
-        <textarea id="objective" rows="2">Explain how multi-agent orchestration helps software teams</textarea>
-        <div class="grid3">
-          <div><label>Mode</label>
-            <select id="mode">
-              <option value="ollama">Ollama local model</option>
-              <option value="mock">Mock provider (offline)</option>
-            </select></div>
-          <div><label>Model</label><input id="model" value="qwen3:4b"></div>
-          <div><label>Thinking</label>
-            <select id="thinking">
-              <option value="off">Off (fast)</option>
-              <option value="on">On (slow, deeper)</option>
-            </select></div>
-        </div>
-        <button class="primary" id="run-btn">Run agents</button>
-        <button class="ghost" id="stop-btn" style="display:none;margin-left:10px">Stop</button>
-        <div class="status-line" id="run-status">Idle.</div>
-      </div>
-      <div class="card"><h3>Agent DAG</h3><div class="dag" id="dag"></div></div>
-      <div class="card">
-        <h3>Streaming output</h3>
-        <div class="console" id="console"></div>
-        <p class="meta" id="run-stats" style="margin-top:10px"></p>
-      </div>
-      <div class="card">
-        <h3>Run history</h3>
-        <div id="history"></div>
-        <button class="ghost" id="clear-history">Clear history</button>
-        <span class="meta">Stored in this browser (localStorage) only.</span>
-      </div>
-    </section>
+  </div>
+  <div id="searchBox"><input id="searchInput" type="text" placeholder="Search runs…"></div>
+  <button class="nav-row" id="newRunBtn"><span>✏️</span> New run</button>
 
-    <section class="view" id="view-agents">
-      <h2>Agents</h2>
-      <p class="sub">The three agents in the demo DAG. In the full core these are registered
-        agent definitions with capabilities, executed by the orchestrator package with
-        dependency validation, concurrency limits and checkpoint/resume (23/23 tests).</p>
-      <div id="agents-list"></div>
-    </section>
+  <div class="side-label">Projects</div>
+  <button class="nav-row folder" id="projectRow"><span>📁</span> nexus <span class="count" id="projectCount"></span></button>
+  <div class="empty-note" style="padding-left:38px">Local repo · agentic execution core</div>
 
-    <section class="view" id="view-memory">
-      <h2>Memory — Project Brain</h2>
-      <p class="sub">Notes saved here live in this browser (localStorage). The core Project
-        Brain package persists decisions and execution history to an append-only JSONL store
-        with token-scored search; this view is the local demo equivalent.</p>
-      <div class="card">
-        <h3>Add note</h3>
-        <input id="note-title" placeholder="Title">
-        <label>Note</label>
-        <textarea id="note-body" rows="3" placeholder="Decision, finding, or execution note…"></textarea>
-        <button class="primary" id="note-add">Save note</button>
-      </div>
-      <div class="card">
-        <h3>Search</h3>
-        <input id="note-search" placeholder="Search notes…">
-        <div id="notes" style="margin-top:14px"></div>
-      </div>
-    </section>
+  <div class="side-label">Recents</div>
+  <div id="recents"></div>
 
-    <section class="view" id="view-verification">
-      <h2>Verification</h2>
-      <p class="sub">Evidence-based claims: a claim is only <b>supported</b> with passing
-        evidence attached; a correct decline is never counted as a success. The demo below
-        mirrors the core verification package's claim report logic.</p>
-      <div class="card">
-        <h3>Claim report (illustrative demo data)</h3>
-        <div id="claims"></div>
-        <p class="meta" id="claim-summary"></p>
-        <button class="ghost" id="claims-rerun">Re-run demo report</button>
-      </div>
-    </section>
+  <div class="side-bottom">
+    <div class="provider"><span class="dot" id="providerDot"></span><span id="providerText">Checking provider…</span></div>
+    <button class="user-row" id="userRow">
+      <span class="avatar">MC</span> Mark Chee <span class="gear">⚙️</span>
+    </button>
+  </div>
+</aside>
 
-    <section class="view" id="view-settings">
-      <h2>Settings</h2>
-      <p class="sub">Saved in this browser (localStorage). No API keys are stored — local
-        Ollama needs none, and cloud keys belong in environment variables, never in a page.</p>
-      <div class="card">
-        <h3>Provider</h3>
-        <label>Endpoint (OpenAI-compatible base; native Ollama API is derived from it)</label>
-        <input id="set-endpoint" value="http://localhost:11434/v1">
-        <div class="grid2">
-          <div><label>Default model</label><input id="set-model" value="qwen3:4b"></div>
-          <div><label>Default mode</label>
-            <select id="set-mode">
-              <option value="ollama">Ollama local model</option>
-              <option value="mock">Mock provider (offline)</option>
-            </select></div>
-        </div>
-        <button class="ghost" id="check-provider" style="margin-top:16px">Check provider</button>
-        <span class="meta" id="check-result"></span>
+<div id="main">
+  <div class="topbar">
+    <button class="icon-btn menu-btn" id="menuBtn" title="Menu">☰</button>
+    <div class="pill-toggle" role="tablist">
+      <button id="modeChat">Chat</button>
+      <button id="modeWork">Work</button>
+    </div>
+    <div class="top-right">
+      <button class="icon-btn" id="shareBtn" title="Share">↗</button>
+      <button class="icon-btn" id="moreBtn" title="More">•••</button>
+    </div>
+  </div>
+
+  <div id="scroll">
+    <div class="centre">
+      <div id="emptyState">
+        <h1>What should we work on?</h1>
       </div>
-      <div class="card">
-        <h3>Generation</h3>
-        <div class="grid3">
-          <div><label>Temperature</label><input id="set-temp" type="number" step="0.1" min="0" max="2" value="0.7"></div>
-          <div><label>Max output tokens / step</label><input id="set-max" type="number" min="16" max="4096" value="256"></div>
-          <div><label>Thinking default</label>
-            <select id="set-thinking">
-              <option value="off">Off (fast)</option>
-              <option value="on">On (slow, deeper)</option>
-            </select></div>
-        </div>
-        <p class="meta" style="margin-top:14px">Speed tips: thinking off is the big win on Qwen3
-          (48–85s/step → first tokens in seconds). Smaller models such as
-          <code>qwen3:1.7b</code> are much faster on CPU. Lower max tokens for snappier steps.</p>
-        <button class="primary" id="save-settings">Save settings</button>
-        <span class="meta" id="save-result"></span>
+      <div id="thread"></div>
+    </div>
+  </div>
+
+  <div id="composerWrap">
+    <div class="composer">
+      <textarea id="objective" rows="1" placeholder="Work with NEXUS"></textarea>
+      <div class="composer-row">
+        <button class="round-btn" id="plusBtn" title="Attach (roadmap)">＋</button>
+        <button class="approve-btn" id="approveBtn" title="Approval mode">🛡️ <span id="approveLabel">Approve for me</span></button>
+        <div class="spacer"></div>
+        <button class="model-btn" id="modelBtn" title="Model and reasoning effort">
+          <span id="modelLabel">qwen3:4b</span><span class="effort" id="effortLabel">Medium</span>
+        </button>
+        <button class="round-btn" id="micBtn" title="Voice input (roadmap)">🎤</button>
+        <button id="stopBtn" title="Stop">■</button>
+        <button id="sendBtn" title="Send">↑</button>
       </div>
-    </section>
-  </main>
+    </div>
+    <div class="under-pills" id="underPills">
+      <button class="under-pill" id="chooseProjectBtn">📁 Choose project</button>
+      <button class="under-pill" id="filesBtn">🗂️ Files</button>
+      <button class="under-pill" id="pluginsBtn">🧩 Plugins</button>
+    </div>
+    <div class="foot-note" id="footNote">NEXUS runs locally. Work mode: research → plan → summary agent DAG. Chat mode: single reply.</div>
+  </div>
 </div>
+
+<div class="menu" id="modelMenu"></div>
+<div class="menu" id="approveMenu"></div>
+<div class="menu" id="projectMenu"></div>
+<div class="menu" id="settingsMenu"></div>
+<div id="toast"></div>
+
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const LS = { settings:"nexus.settings", history:"nexus.history", notes:"nexus.notes" };
-const load = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } };
-const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-const settings = Object.assign(
-  { endpoint:"http://localhost:11434/v1", model:"qwen3:4b", mode:"ollama",
-    temperature:0.7, maxTokens:256, thinking:"off" },
-  load(LS.settings, {}));
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const EFFORTS = {
+  "Low":        { think:false, num_predict:128,  note:"Fast · thinking off · 128 tokens" },
+  "Medium":     { think:false, num_predict:256,  note:"Balanced · thinking off · 256 tokens" },
+  "High":       { think:true,  num_predict:512,  note:"Thinking on · 512 tokens" },
+  "Extra High": { think:true,  num_predict:1024, note:"Thinking on · 1024 tokens" },
+};
+const MODELS = [
+  { id:"qwen3:4b",  note:"Local · Ollama" },
+  { id:"qwen3:1.7b",note:"Local · Ollama · faster" },
+  { id:"llama3.1",  note:"Local · Ollama" },
+  { id:"mock",      note:"Offline mock · instant" },
+];
+const DEFAULTS = { model:"qwen3:4b", effort:"Medium", approval:"auto", mode:"work",
+                   endpoint:"http://localhost:11434/v1" };
+let settings = { ...DEFAULTS };
+try { Object.assign(settings, JSON.parse(localStorage.getItem("nexus.settings") || "{}")); } catch {}
+let history = [];
+try { history = JSON.parse(localStorage.getItem("nexus.history") || "[]"); } catch {}
+let running = false, aborter = null, currentRunId = null;
 
-$("nav").addEventListener("click", e => {
-  const btn = e.target.closest("button[data-view]");
-  if (!btn) return;
-  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b === btn));
-  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + btn.dataset.view));
+function saveSettings(){ localStorage.setItem("nexus.settings", JSON.stringify(settings)); }
+function saveHistory(){ localStorage.setItem("nexus.history", JSON.stringify(history.slice(0,50))); }
+function toast(msg, ms=3600){
+  const t = $("toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(t._h); t._h = setTimeout(()=> t.style.display="none", ms);
+}
+function esc(s){ return s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function renderMd(s){
+  return esc(s)
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+function nativeBase(){ return settings.endpoint.replace(/\/v1\/?$/,"").replace(/\/$/,""); }
+
+/* ---------- chrome / labels ---------- */
+function refreshLabels(){
+  $("modelLabel").textContent = settings.model;
+  $("effortLabel").textContent = settings.effort;
+  $("approveLabel").textContent = settings.approval === "auto" ? "Approve for me" : "Ask me";
+  $("modeChat").classList.toggle("active", settings.mode === "chat");
+  $("modeWork").classList.toggle("active", settings.mode === "work");
+  $("objective").placeholder = settings.mode === "work" ? "Work with NEXUS" : "Message NEXUS";
+  $("projectCount").textContent = history.length ? history.length + " runs" : "";
+}
+function setMode(m){ settings.mode = m; saveSettings(); refreshLabels(); }
+
+/* ---------- menus ---------- */
+function closeMenus(){ document.querySelectorAll(".menu").forEach(m=>m.classList.remove("open")); }
+function openMenu(menu, anchor, alignRight=true){
+  const was = menu.classList.contains("open");
+  closeMenus();
+  if (was) return;
+  menu.classList.add("open");
+  const r = anchor.getBoundingClientRect();
+  menu.style.bottom = (window.innerHeight - r.top + 8) + "px";
+  menu.style.top = "auto";
+  if (alignRight) { menu.style.right = Math.max(8, window.innerWidth - r.right) + "px"; menu.style.left = "auto"; }
+  else { menu.style.left = r.left + "px"; menu.style.right = "auto"; }
+}
+document.addEventListener("click", e => {
+  if (!e.target.closest(".menu") && !e.target.closest("#modelBtn,#approveBtn,#chooseProjectBtn,#userRow")) closeMenus();
 });
 
-function applySettingsToForm() {
-  $("set-endpoint").value = settings.endpoint;
-  $("set-model").value = settings.model;
-  $("set-mode").value = settings.mode;
-  $("set-temp").value = settings.temperature;
-  $("set-max").value = settings.maxTokens;
-  $("set-thinking").value = settings.thinking;
-  $("mode").value = settings.mode;
-  $("model").value = settings.model;
-  $("thinking").value = settings.thinking;
-  $("provider-detail").textContent =
-    settings.mode === "mock" ? "Mock provider (offline)" : settings.model + " @ " + settings.endpoint;
+function buildModelMenu(){
+  const m = $("modelMenu");
+  m.innerHTML = "<h4>Model</h4>" + MODELS.map(x =>
+    `<button class="item ${settings.model===x.id?"selected":""}" data-model="${x.id}">
+       <span>${x.id}<small>${x.note}</small></span><span class="tick">✓</span></button>`).join("")
+    + '<div class="sep"></div><h4>Reasoning effort</h4>'
+    + Object.keys(EFFORTS).map(k =>
+    `<button class="item ${settings.effort===k?"selected":""}" data-effort="${k}">
+       <span>${k}<small>${EFFORTS[k].note}</small></span><span class="tick">✓</span></button>`).join("");
+  m.querySelectorAll("[data-model]").forEach(b => b.onclick = () => {
+    settings.model = b.dataset.model; saveSettings(); refreshLabels(); buildModelMenu(); checkProvider();
+  });
+  m.querySelectorAll("[data-effort]").forEach(b => b.onclick = () => {
+    settings.effort = b.dataset.effort; saveSettings(); refreshLabels(); buildModelMenu();
+  });
 }
-$("save-settings").onclick = () => {
-  settings.endpoint = $("set-endpoint").value.trim();
-  settings.model = $("set-model").value.trim();
-  settings.mode = $("set-mode").value;
-  settings.temperature = Number($("set-temp").value) || 0.7;
-  settings.maxTokens = Math.max(16, Number($("set-max").value) || 256);
-  settings.thinking = $("set-thinking").value;
-  save(LS.settings, settings); applySettingsToForm();
-  $("save-result").textContent = "Saved.";
-  checkProvider();
-};
-$("mode").onchange = () => { settings.mode = $("mode").value; save(LS.settings, settings); applySettingsToForm(); checkProvider(); };
-$("model").onchange = () => { settings.model = $("model").value.trim(); save(LS.settings, settings); applySettingsToForm(); };
-$("thinking").onchange = () => { settings.thinking = $("thinking").value; save(LS.settings, settings); };
+function buildApproveMenu(){
+  const m = $("approveMenu");
+  const opts = [
+    ["auto","Approve for me","Runs execute without asking"],
+    ["ask","Ask me","Confirm before each run starts"],
+  ];
+  m.innerHTML = "<h4>Approval mode</h4>" + opts.map(([v,label,note]) =>
+    `<button class="item ${settings.approval===v?"selected":""}" data-approval="${v}">
+       <span>${label}<small>${note}</small></span><span class="tick">✓</span></button>`).join("");
+  m.querySelectorAll("[data-approval]").forEach(b => b.onclick = () => {
+    settings.approval = b.dataset.approval; saveSettings(); refreshLabels(); buildApproveMenu(); closeMenus();
+  });
+}
+function buildProjectMenu(){
+  const m = $("projectMenu");
+  m.innerHTML = `<h4>Project</h4>
+    <button class="item selected"><span>📁 nexus<small>Current repository · local</small></span><span class="tick">✓</span></button>
+    <div class="sep"></div>
+    <button class="item" id="projRoadmap"><span>Open another project…<small>Roadmap — multi-project workspaces</small></span></button>`;
+  m.querySelector("#projRoadmap").onclick = () => { closeMenus(); toast("Multi-project workspaces are on the roadmap. NEXUS currently works in the nexus repo."); };
+}
+function buildSettingsMenu(){
+  const m = $("settingsMenu");
+  m.innerHTML = `<h4>Settings</h4>
+    <label>Model endpoint (OpenAI-compatible)</label>
+    <input type="text" id="endpointInput" value="${esc(settings.endpoint)}">
+    <button class="item" id="saveEndpoint"><span>Save endpoint</span></button>
+    <button class="item" id="checkProviderBtn"><span>Check provider</span></button>
+    <div class="sep"></div>
+    <button class="item" id="clearHistory"><span>Clear run history</span></button>`;
+  m.querySelector("#saveEndpoint").onclick = () => {
+    settings.endpoint = m.querySelector("#endpointInput").value.trim() || DEFAULTS.endpoint;
+    saveSettings(); closeMenus(); checkProvider(); toast("Endpoint saved.");
+  };
+  m.querySelector("#checkProviderBtn").onclick = () => { closeMenus(); checkProvider(true); };
+  m.querySelector("#clearHistory").onclick = () => {
+    history = []; saveHistory(); renderRecents(); refreshLabels(); closeMenus(); toast("Run history cleared.");
+  };
+}
 
-const nativeBase = () => settings.endpoint.replace(/\/+$/, "").replace(/\/v1$/, "");
-
-async function checkProvider() {
-  const dot = $("provider-dot"), label = $("provider-status");
-  if (settings.mode === "mock") {
-    dot.className = "dot ok"; label.textContent = "Mock provider ready";
-    $("check-result").textContent = "Mock mode: no network needed.";
+/* ---------- provider status ---------- */
+async function checkProvider(announce=false){
+  const dot = $("providerDot"), txt = $("providerText");
+  if (settings.model === "mock"){
+    dot.className = "dot ok"; txt.textContent = "Mock provider · offline";
+    if (announce) toast("Mock provider selected — no model server needed.");
     return;
   }
-  dot.className = "dot busy"; label.textContent = "Checking Ollama…";
+  dot.className = "dot warn"; txt.textContent = "Checking Ollama…";
   try {
     const res = await fetch(nativeBase() + "/api/tags");
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
-    const names = (data.models || []).map(m => m.name);
-    const has = names.some(n => n === settings.model || n.startsWith(settings.model + ":"));
-    dot.className = "dot " + (has ? "ok" : "bad");
-    label.textContent = has ? "Ollama ready" : "Ollama up, model missing";
-    $("check-result").textContent = has
-      ? "Connected. Models: " + names.join(", ")
-      : "Connected, but \"" + settings.model + "\" is not pulled. Run: ollama pull " + settings.model;
-  } catch (err) {
-    dot.className = "dot bad"; label.textContent = "Ollama unreachable";
-    $("check-result").textContent =
-      "Cannot reach " + nativeBase() + " (" + err.message + "). Start Ollama (ollama serve). " +
-      "If it is running, the browser may be blocked by CORS: restart Ollama with OLLAMA_ORIGINS=* set.";
-  }
-}
-$("check-provider").onclick = checkProvider;
-
-const STEPS = [
-  { id:"research", agent:"Researcher", role:"Gathers the facts for the objective",
-    prompt: o => `Research this objective in 2-3 sentences: ${o}` },
-  { id:"plan", agent:"Planner", role:"Turns research into a concrete plan",
-    prompt: (o, out) => `Given this research: "${out.research}" — give a 3-step plan for: ${o}` },
-  { id:"summary", agent:"Summariser", role:"Distils the run into one takeaway",
-    prompt: (o, out) => `Summarise in one sentence. Research: "${out.research}" Plan: "${out.plan}"` },
-];
-function renderDag(states = {}) {
-  $("dag").innerHTML = STEPS.map((s, i) => {
-    const st = states[s.id] || {};
-    const node = `<div class="node ${st.state || ""}"><div class="pulse"></div>` +
-      `<div class="name">${s.id}</div><div class="state">${st.state || "pending"}</div>` +
-      `<div class="stat">${st.stat || ""}</div></div>`;
-    return i === 0 ? node : `<div class="connector">→</div>` + node;
-  }).join("");
-}
-renderDag();
-
-$("agents-list").innerHTML = STEPS.map((s, i) => `
-  <div class="item"><div class="top">
-    <span class="title">${s.agent} <span class="meta">(${s.id})</span></span>
-    <span class="badge ok">registered</span>
-  </div><p class="meta" style="margin:8px 0 0">${s.role}. Depends on: ${i === 0 ? "—" : STEPS[i-1].id}.</p></div>`).join("");
-
-let aborter = null;
-async function streamStep(prompt, onToken) {
-  if (settings.mode === "mock") {
-    const text = "[mock] " + prompt.slice(0, 160);
-    for (const word of text.split(" ")) {
-      if (aborter?.signal.aborted) throw new DOMException("Stopped", "AbortError");
-      onToken(word + " ");
-      await new Promise(r => setTimeout(r, 25));
+    const names = (data.models || []).map(x => x.name);
+    const have = names.some(n => n === settings.model || n.startsWith(settings.model + ":") || settings.model.startsWith(n));
+    if (have){ dot.className = "dot ok"; txt.textContent = "Ollama · " + settings.model + " ready"; }
+    else {
+      dot.className = "dot warn";
+      txt.textContent = "Ollama up · run: ollama pull " + settings.model;
     }
-    return { tokens: text.split(" ").length };
+    if (announce) toast(txt.textContent);
+  } catch {
+    dot.className = "dot bad";
+    txt.textContent = "Ollama unreachable";
+    if (announce) toast("Ollama unreachable at " + nativeBase() + ". Start it (ollama serve); if it is running, restart with OLLAMA_ORIGINS=* so the browser may call it.", 6000);
   }
+}
+
+/* ---------- history / recents ---------- */
+function renderRecents(){
+  const q = ($("searchInput").value || "").toLowerCase();
+  const box = $("recents");
+  const items = history.filter(h => !q || h.objective.toLowerCase().includes(q));
+  if (!items.length){
+    box.innerHTML = `<div class="empty-note">${history.length ? "No runs match." : "No runs yet — start one."}</div>`;
+    return;
+  }
+  box.innerHTML = items.map(h =>
+    `<button class="recent" data-id="${h.id}">
+       <span class="badge ${h.status==="PASS"?"pass":"fail"}">${h.status}</span>${esc(h.objective)}
+       <small>${h.mode === "work" ? "Work" : "Chat"} · ${esc(h.model)} · ${esc(h.effort)} · ${new Date(h.ts).toLocaleString()}</small>
+     </button>`).join("");
+  box.querySelectorAll(".recent").forEach(b => b.onclick = () => openRun(b.dataset.id));
+}
+function openRun(id){
+  const h = history.find(x => x.id === id);
+  if (!h) return;
+  currentRunId = id;
+  showThread();
+  const t = $("thread"); t.innerHTML = "";
+  addUserMsg(h.objective);
+  for (const s of h.steps) addAgentMsg(s.name, s.text, s.ms, "done");
+  addNote(`${h.mode === "work" ? "Work" : "Chat"} run · ${h.model} · ${h.effort} effort · ${h.status} · ${new Date(h.ts).toLocaleString()}`);
+  $("sidebar").classList.remove("open");
+  scrollDown();
+}
+
+/* ---------- thread rendering ---------- */
+function showThread(){
+  $("emptyState").style.display = "none";
+  $("thread").style.display = "flex";
+  $("underPills").style.display = "none";
+}
+function newRun(){
+  if (running) return;
+  currentRunId = null;
+  $("thread").innerHTML = "";
+  $("thread").style.display = "none";
+  $("emptyState").style.display = "block";
+  $("underPills").style.display = "flex";
+  $("objective").value = "";
+  autoGrow();
+  $("sidebar").classList.remove("open");
+  $("objective").focus();
+}
+function scrollDown(){ const s = $("scroll"); s.scrollTop = s.scrollHeight; }
+function addUserMsg(text){
+  const d = document.createElement("div");
+  d.className = "msg-user"; d.textContent = text;
+  $("thread").appendChild(d); scrollDown();
+}
+function addAgentMsg(name, text, ms, state){
+  const d = document.createElement("div");
+  d.className = "msg-agent";
+  d.innerHTML = `<div class="step-label"><span class="state ${state||""}"></span>${esc(name)}
+      <span class="lat">${ms != null ? (ms/1000).toFixed(1) + "s" : ""}</span></div>
+    <div class="body">${renderMd(text || "")}</div>`;
+  $("thread").appendChild(d); scrollDown();
+  return d;
+}
+function addNote(text, isError=false){
+  const d = document.createElement("div");
+  d.className = "sys-note" + (isError ? " error" : "");
+  d.textContent = text;
+  $("thread").appendChild(d); scrollDown();
+  return d;
+}
+
+/* ---------- model calls ---------- */
+async function streamMock(prompt, onToken){
+  const words = ("[mock] " + prompt.slice(0,160)).split(" ");
+  let out = "";
+  for (const w of words){
+    if (aborter.signal.aborted) throw new DOMException("Aborted","AbortError");
+    out += (out ? " " : "") + w;
+    onToken(out);
+    await new Promise(r => setTimeout(r, 24));
+  }
+  return out;
+}
+async function streamOllama(prompt, onToken){
+  const eff = EFFORTS[settings.effort];
   let res;
   try {
     res = await fetch(nativeBase() + "/api/chat", {
@@ -338,184 +439,154 @@ async function streamStep(prompt, onToken) {
       signal: aborter.signal,
       body: JSON.stringify({
         model: settings.model,
-        stream: true,
-        think: settings.thinking === "on",
         messages: [{ role: "user", content: prompt }],
-        options: { temperature: settings.temperature, num_predict: settings.maxTokens },
+        stream: true,
+        think: eff.think,
+        options: { num_predict: eff.num_predict, temperature: 0.7 },
       }),
     });
-  } catch (err) {
-    if (err.name === "AbortError") throw err;
-    throw new Error("Cannot reach Ollama at " + nativeBase() + " (" + err.message + "). " +
-      "Start it with `ollama serve`; if it is running, restart it with OLLAMA_ORIGINS=* " +
-      "so the browser is allowed to call it.");
+  } catch (e) {
+    if (e.name === "AbortError") throw e;
+    throw new Error("Could not reach Ollama at " + nativeBase() +
+      ". Start it with `ollama serve`; if it is already running, restart it with OLLAMA_ORIGINS=* so the browser is allowed to call it.");
   }
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw new Error("Ollama returned HTTP " + res.status + (body ? ": " + body.slice(0, 200) : "") +
-      (res.status === 404 ? " — pull the model first: ollama pull " + settings.model : ""));
-  }
+  if (res.status === 404)
+    throw new Error("Model not found. Pull it first: ollama pull " + settings.model);
+  if (!res.ok) throw new Error("Ollama returned HTTP " + res.status);
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
-  let buffer = "", tokens = 0;
-  for (;;) {
+  let buf = "", out = "";
+  for (;;){
     const { done, value } = await reader.read();
     if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split("\n");
-    buffer = lines.pop();
-    for (const line of lines) {
-      if (!line.trim()) continue;
-      let chunk;
-      try { chunk = JSON.parse(line); } catch { continue; }
-      const piece = chunk.message?.content || "";
-      if (piece) { tokens += 1; onToken(piece); }
-      if (chunk.done && chunk.eval_count) tokens = chunk.eval_count;
+    buf += decoder.decode(value, { stream: true });
+    let nl;
+    while ((nl = buf.indexOf("\n")) >= 0){
+      const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
+      if (!line) continue;
+      try {
+        const j = JSON.parse(line);
+        const piece = (j.message && j.message.content) || "";
+        if (piece){ out += piece; onToken(out); }
+      } catch {}
     }
   }
-  return { tokens };
+  return out;
+}
+function ask(prompt, onToken){
+  return settings.model === "mock" ? streamMock(prompt, onToken) : streamOllama(prompt, onToken);
 }
 
-$("run-btn").onclick = async () => {
+/* ---------- run ---------- */
+async function run(){
   const objective = $("objective").value.trim();
-  if (!objective) return;
-  settings.mode = $("mode").value;
-  settings.model = $("model").value.trim();
-  settings.thinking = $("thinking").value;
-  save(LS.settings, settings); applySettingsToForm();
+  if (!objective || running) return;
+  if (settings.approval === "ask" &&
+      !confirm(`Run ${settings.mode === "work" ? "Work (research → plan → summary)" : "Chat"} with ${settings.model} at ${settings.effort} effort?`))
+    return;
+  running = true;
   aborter = new AbortController();
-  $("run-btn").disabled = true;
-  $("stop-btn").style.display = "";
-  const status = $("run-status");
-  status.className = "status-line";
-  status.textContent = "Running… tokens stream as the model produces them.";
-  const cons = $("console");
-  cons.innerHTML = "";
-  $("run-stats").textContent = "";
-  const states = {}, outputs = {}, stepStats = [];
-  renderDag(states);
-  const runStart = Date.now();
-  let failed = null;
-  for (const step of STEPS) {
-    states[step.id] = { state: "running" };
-    renderDag(states);
-    const head = document.createElement("div");
-    head.innerHTML = `<span class="step-head">▸ ${step.id}</span> <span class="step-meta">(${step.agent})</span>`;
-    cons.appendChild(head);
-    const out = document.createElement("div");
-    cons.appendChild(out);
-    const t0 = Date.now();
-    let firstTokenMs = null, text = "";
-    try {
-      const { tokens } = await streamStep(step.prompt(objective, outputs), piece => {
-        if (firstTokenMs === null) firstTokenMs = Date.now() - t0;
-        text += piece;
-        out.textContent = text;
-        cons.scrollTop = cons.scrollHeight;
+  $("sendBtn").style.display = "none";
+  $("stopBtn").style.display = "inline-flex";
+  showThread();
+  addUserMsg(objective);
+  $("objective").value = ""; autoGrow();
+
+  const steps = settings.mode === "chat"
+    ? [["NEXUS", () => objective]]
+    : [
+        ["Research", () => `Research this objective in 2-3 sentences. Objective: ${objective}`],
+        ["Plan",     o => `Given this research: "${o.Research}" — give a concise 3-step plan for: ${objective}`],
+        ["Summary",  o => `Summarise in one sentence. Objective: ${objective}. Research: "${o.Research}". Plan: "${o.Plan}".`],
+      ];
+  const outputs = {}, record = [];
+  const started = Date.now();
+  let status = "PASS";
+  try {
+    for (const [name, makePrompt] of steps){
+      const el = addAgentMsg(name, "", null, "running");
+      const body = el.querySelector(".body");
+      const lat = el.querySelector(".lat");
+      const state = el.querySelector(".state");
+      const t0 = Date.now();
+      let firstToken = null;
+      const text = await ask(makePrompt(outputs), partial => {
+        if (firstToken === null){
+          firstToken = Date.now() - t0;
+          lat.textContent = "first token " + (firstToken/1000).toFixed(1) + "s · streaming…";
+        }
+        body.innerHTML = renderMd(partial);
+        scrollDown();
       });
-      outputs[step.id] = text.trim();
-      const secs = ((Date.now() - t0) / 1000).toFixed(1);
-      const ttft = firstTokenMs === null ? "—" : (firstTokenMs / 1000).toFixed(1) + "s";
-      states[step.id] = { state: "done", stat: `${secs}s · first token ${ttft}` };
-      stepStats.push({ step: step.id, seconds: Number(secs), firstToken: ttft, tokens });
-      const meta = document.createElement("div");
-      meta.innerHTML = `<span class="step-meta">— ${secs}s · first token ${ttft} · ~${tokens} tokens</span>`;
-      cons.appendChild(meta);
-    } catch (err) {
-      failed = err;
-      states[step.id] = { state: "failed", stat: err.name === "AbortError" ? "stopped" : "error" };
-      const meta = document.createElement("div");
-      meta.innerHTML = `<span class="err">${esc(err.name === "AbortError" ? "Stopped by user." : err.message)}</span>`;
-      cons.appendChild(meta);
-      renderDag(states);
-      break;
+      const ms = Date.now() - t0;
+      outputs[name] = text;
+      record.push({ name, text, ms });
+      state.className = "state done";
+      lat.textContent = (ms/1000).toFixed(1) + "s" +
+        (firstToken !== null ? " · first token " + (firstToken/1000).toFixed(1) + "s" : "");
+      body.innerHTML = renderMd(text);
+      scrollDown();
     }
-    renderDag(states);
+    addNote(`${settings.mode === "work" ? "DAG complete: research → plan → summary" : "Reply complete"} · ` +
+            `${settings.model} · ${settings.effort} effort · total ${((Date.now()-started)/1000).toFixed(1)}s · PASS`);
+  } catch (e) {
+    status = "FAILED";
+    const runningEl = document.querySelector(".step-label .state.running");
+    if (runningEl) runningEl.className = "state failed";
+    if (e.name === "AbortError") addNote("Stopped by user.");
+    else addNote("Failed: " + e.message, true);
+  } finally {
+    running = false;
+    $("sendBtn").style.display = "inline-flex";
+    $("stopBtn").style.display = "none";
+    const entry = { id: String(Date.now()), ts: Date.now(), objective,
+                    mode: settings.mode, model: settings.model, effort: settings.effort,
+                    status, steps: record };
+    history.unshift(entry); saveHistory(); renderRecents(); refreshLabels();
+    currentRunId = entry.id;
+    checkProvider();
   }
-  const totalSecs = ((Date.now() - runStart) / 1000).toFixed(1);
-  $("run-stats").textContent = stepStats.length
-    ? `Total ${totalSecs}s · ` + stepStats.map(s => `${s.step} ${s.seconds}s (first token ${s.firstToken}, ~${s.tokens} tok)`).join(" · ")
-    : "";
-  if (failed) {
-    status.className = "status-line error";
-    status.textContent = failed.name === "AbortError" ? "Stopped." : "Failed: " + failed.message;
-  } else {
-    status.className = "status-line ok";
-    status.textContent = `DAG complete: research → plan → summary in ${totalSecs}s. PASS`;
-  }
-  const history = load(LS.history, []);
-  history.unshift({ at: new Date().toISOString(), objective, mode: settings.mode,
-    model: settings.mode === "mock" ? "mock" : settings.model, thinking: settings.thinking,
-    seconds: Number(totalSecs), ok: !failed, summary: outputs.summary || "" });
-  save(LS.history, history.slice(0, 30));
-  renderHistory();
-  $("run-btn").disabled = false;
-  $("stop-btn").style.display = "none";
-  aborter = null;
+}
+
+/* ---------- wiring ---------- */
+function autoGrow(){
+  const t = $("objective");
+  t.style.height = "auto";
+  t.style.height = Math.min(t.scrollHeight, 180) + "px";
+}
+$("objective").addEventListener("input", autoGrow);
+$("objective").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); run(); }
+});
+$("sendBtn").onclick = run;
+$("stopBtn").onclick = () => { if (aborter) aborter.abort(); };
+$("newRunBtn").onclick = newRun;
+$("modeChat").onclick = () => setMode("chat");
+$("modeWork").onclick = () => setMode("work");
+$("modelBtn").onclick = () => { buildModelMenu(); openMenu($("modelMenu"), $("modelBtn")); };
+$("approveBtn").onclick = () => { buildApproveMenu(); openMenu($("approveMenu"), $("approveBtn"), false); };
+$("chooseProjectBtn").onclick = () => { buildProjectMenu(); openMenu($("projectMenu"), $("chooseProjectBtn"), false); };
+$("projectRow").onclick = () => toast("Project: nexus (local repository). Multi-project workspaces are roadmap.");
+$("userRow").onclick = () => { buildSettingsMenu(); openMenu($("settingsMenu"), $("userRow"), false); };
+$("filesBtn").onclick = () => toast("Files is roadmap: attaching project files as agent context. Nothing is uploaded anywhere today.");
+$("pluginsBtn").onclick = () => toast("Plugins are roadmap: MCP tools and community extensions (see extensions/ in the repo).");
+$("plusBtn").onclick = () => toast("Attachments are roadmap. Type the objective, or paste text into the composer.");
+$("micBtn").onclick = () => toast("Voice input is roadmap.");
+$("bellBtn").onclick = () => toast("No notifications. Run completions appear in Recents.");
+$("shareBtn").onclick = () => toast("Sharing is roadmap. Runs stay in this browser's local storage.");
+$("moreBtn").onclick = () => toast("NEXUS harness · local-first · model-independent. Settings: click your name in the sidebar.");
+$("searchBtn").onclick = () => {
+  const box = $("searchBox");
+  box.style.display = box.style.display === "block" ? "none" : "block";
+  if (box.style.display === "block") $("searchInput").focus();
 };
-$("stop-btn").onclick = () => aborter?.abort();
+$("searchInput").addEventListener("input", renderRecents);
+$("menuBtn").onclick = () => $("sidebar").classList.toggle("open");
 
-function renderHistory() {
-  const history = load(LS.history, []);
-  $("history").innerHTML = history.length ? history.map(h => `
-    <div class="item"><div class="top">
-      <span class="title">${esc(h.objective)}</span>
-      <span class="badge ${h.ok ? "ok" : "bad"}">${h.ok ? "PASS" : "FAILED"}</span>
-    </div><p class="meta" style="margin:6px 0 0">${new Date(h.at).toLocaleString()} · ${esc(h.model)} ·
-      thinking ${h.thinking} · ${h.seconds}s${h.summary ? " · " + esc(h.summary) : ""}</p></div>`).join("")
-    : `<div class="empty">No runs yet.</div>`;
-}
-$("clear-history").onclick = () => { save(LS.history, []); renderHistory(); };
-renderHistory();
-
-function renderNotes() {
-  const q = $("note-search").value.trim().toLowerCase();
-  const notes = load(LS.notes, []).filter(n => !q || (n.title + " " + n.body).toLowerCase().includes(q));
-  $("notes").innerHTML = notes.length ? notes.map(n => `
-    <div class="item"><div class="top">
-      <span class="title">${esc(n.title)}</span>
-      <span class="meta">${new Date(n.at).toLocaleString()}</span>
-    </div><p class="meta" style="margin:6px 0 0">${esc(n.body)}</p></div>`).join("")
-    : `<div class="empty">No notes${q ? " match that search" : " yet"}.</div>`;
-}
-$("note-add").onclick = () => {
-  const title = $("note-title").value.trim(), body = $("note-body").value.trim();
-  if (!title && !body) return;
-  const notes = load(LS.notes, []);
-  notes.unshift({ at: new Date().toISOString(), title: title || "(untitled)", body });
-  save(LS.notes, notes.slice(0, 200));
-  $("note-title").value = ""; $("note-body").value = "";
-  renderNotes();
-};
-$("note-search").oninput = renderNotes;
-renderNotes();
-
-function renderClaims() {
-  const claims = [
-    { claim: "Test suite passes (23/23)", outcome: "supported", evidence: ["node --test exit 0, output hashed"] },
-    { claim: "Desktop Tauri shell shipped", outcome: "supported", evidence: [] },
-    { claim: "Model quality on unseen tasks", outcome: "declined", evidence: [] },
-  ];
-  let supported = 0, unsupported = 0, declined = 0;
-  $("claims").innerHTML = claims.map(c => {
-    let badge, cls;
-    if (c.outcome === "declined") { declined++; badge = "DECLINED (not a success)"; cls = "warn"; }
-    else if (c.evidence.length) { supported++; badge = "SUPPORTED"; cls = "ok"; }
-    else { unsupported++; badge = "UNSUPPORTED (no passing evidence)"; cls = "bad"; }
-    return `<div class="item"><div class="top">
-      <span class="title">${esc(c.claim)}</span><span class="badge ${cls}">${badge}</span>
-    </div><p class="meta" style="margin:6px 0 0">Evidence: ${c.evidence.length ? esc(c.evidence.join("; ")) : "none"}</p></div>`;
-  }).join("");
-  const judged = supported + unsupported;
-  $("claim-summary").textContent =
-    `${supported} supported · ${unsupported} unsupported · ${declined} declined · ` +
-    `support rate ${judged ? (supported / judged).toFixed(2) : "—"} (declines excluded, never successes).`;
-}
-$("claims-rerun").onclick = renderClaims;
-renderClaims();
-
-applySettingsToForm();
+refreshLabels();
+renderRecents();
 checkProvider();
+autoGrow();
 </script>
 </body>
 </html>
