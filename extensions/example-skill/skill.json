@@ -1,0 +1,1 @@
+{"capabilities":["example.echo"],"description":"Example NEXUS skill manifest. Declares capabilities and the permissions it requests; nothing is granted until the user approves.","entry":null,"mcp":null,"name":"example-skill","permissions":{"filesystem":"none","network":"none","shell":"none"},"version":"0.1.0"}

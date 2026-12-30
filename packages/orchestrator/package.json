@@ -1,0 +1,10 @@
+{
+  "name": "@nexus/orchestrator",
+  "version": "0.1.0",
+  "description": "NEXUS orchestrator system (see docs/architecture.md)",
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "license": "MIT",
+  "engines": { "node": ">=22.6" }
+}

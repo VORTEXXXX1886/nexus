@@ -1,0 +1,10 @@
+{
+  "name": "@nexus/memory",
+  "version": "0.1.0",
+  "description": "NEXUS memory system (see docs/architecture.md)",
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "license": "MIT",
+  "engines": { "node": ">=22.6" }
+}
