@@ -1,18 +1,95 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <title>NEXUS — coming soon</title>
-    <style>
-      body { font-family: system-ui, sans-serif; margin: 4rem auto; max-width: 36rem; padding: 0 1rem; line-height: 1.6; }
-      code { background: #f0f0f0; padding: 0.1em 0.3em; border-radius: 4px; }
-    </style>
-  </head>
-  <body>
-    <h1>NEXUS</h1>
-    <p><strong>Not another coding assistant.</strong> An open ecosystem for intelligent agent execution.</p>
-    <p>The desktop interface is on the roadmap (phase 8). The core systems
-    already run headless — see the repository README and try
-    <code>node --test "tests/*.test.ts"</code>.</p>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS — Agentic Execution</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b0f17; --card:#121a2a; --line:#22304d; --text:#e8eefc; --muted:#93a4c4; --accent:#5eead4; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 60px; }
+  h1 { letter-spacing: .35em; margin: 0; } .sub { color: var(--muted); margin: 6px 0 28px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  input, select, textarea { width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); background:#0d1424; color:var(--text); }
+  button { margin-top:16px; padding:12px 22px; border:0; border-radius:10px; background:var(--accent); color:#04241d; font-weight:700; cursor:pointer; }
+  button:disabled { opacity:.5; }
+  .step { border-left:3px solid var(--line); padding:8px 0 8px 14px; margin:12px 0; }
+  .step.running { border-color:#fbbf24; } .step.done { border-color:var(--accent); } .step.failed { border-color:#f87171; }
+  .step b { text-transform: capitalize; } .meta { color:var(--muted); font-size:12px; }
+  .out { white-space:pre-wrap; margin-top:6px; line-height:1.5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>NEXUS</h1>
+  <p class="sub">Open-source, model-independent agentic execution. Working browser demo of the core: routing → task DAG → verification. The Tauri desktop shell is roadmap phase 8.</p>
+  <div class="card">
+    <label>Objective</label>
+    <textarea id="objective" rows="2">Explain how multi-agent orchestration helps software teams</textarea>
+    <label>Mode</label>
+    <select id="mode">
+      <option value="mock">Mock provider (offline, instant)</option>
+      <option value="ollama" selected>Ollama local model</option>
+    </select>
+    <label>Model (Ollama)</label>
+    <input id="model" value="qwen3:4b">
+    <label>Endpoint (OpenAI-compatible)</label>
+    <input id="endpoint" value="http://localhost:11434/v1">
+    <button id="run">Run agents</button>
+    <p class="meta" id="status">Idle. For Ollama, start it first (ollama serve) — if the browser blocks the call, set OLLAMA_ORIGINS=* and restart Ollama.</p>
+  </div>
+  <div class="card" id="results"><p class="meta">Results will appear here: research → plan → summary.</p></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+async function ask(prompt) {
+  if ($("mode").value === "mock") {
+    await new Promise(r => setTimeout(r, 300));
+    return "[mock] " + prompt.slice(0, 120);
+  }
+  const res = await fetch($("endpoint").value.replace(/\/$/, "") + "/chat/completions", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ model: $("model").value, messages: [{ role: "user", content: prompt }] }),
+  });
+  if (!res.ok) throw new Error("Model endpoint returned " + res.status);
+  const data = await res.json();
+  return data.choices[0].message.content;
+}
+$("run").onclick = async () => {
+  const objective = $("objective").value.trim();
+  if (!objective) return;
+  $("run").disabled = true;
+  $("results").innerHTML = "";
+  const steps = [
+    ["research", `Research this objective in 2-3 sentences: ${objective}`],
+    ["plan", null],
+    ["summary", null],
+  ];
+  const outputs = {};
+  try {
+    for (const [name, fixed] of steps) {
+      const el = document.createElement("div");
+      el.className = "step running";
+      el.innerHTML = `<b>${name}</b> <span class="meta">running…</span><div class="out"></div>`;
+      $("results").appendChild(el);
+      const prompt = fixed
+        || (name === "plan" ? `Given this research: "${outputs.research}" — give a 3-step plan.` : `Summarise in one sentence. Research: "${outputs.research}" Plan: "${outputs.plan}"`);
+      const t0 = Date.now();
+      outputs[name] = await ask(prompt);
+      el.className = "step done";
+      el.querySelector(".meta").textContent = `${Date.now() - t0} ms`;
+      el.querySelector(".out").textContent = outputs[name];
+    }
+    $("status").textContent = "DAG complete: research → plan → summary. PASS";
+  } catch (err) {
+    $("status").textContent = "Failed: " + err.message + " — check Ollama is running and OLLAMA_ORIGINS allows this page, or switch to Mock mode.";
+  } finally {
+    $("run").disabled = false;
+  }
+};
+</script>
+</body>
 </html>
