@@ -1,0 +1,10 @@
+[package]
+name = "nexus-core"
+version = "0.1.0"
+edition = "2021"
+description = "NEXUS core types — Rust mirror of the TypeScript contracts"
+license = "MIT"
+
+[dependencies]
+# Intentionally empty for the skeleton. Planned: serde, serde_json,
+# rusqlite (bundled) when the native runtime lands (roadmap phase 1/4).
