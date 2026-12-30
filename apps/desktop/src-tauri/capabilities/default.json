@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default capability for the main NEXUS window. Minimal by design: no filesystem, shell, or network permissions beyond the webview itself (Ollama is reached over HTTP from the page, gated by the CSP connect-src).",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

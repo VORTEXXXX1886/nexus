@@ -1,0 +1,21 @@
+[package]
+name = "nexus-desktop"
+version = "0.1.0"
+description = "NEXUS desktop harness shell (Tauri 2)"
+edition = "2021"
+
+# Scaffold only: not compiled on the authoring VM (no Rust toolchain).
+# Build on Windows per apps/desktop/README.md. Versions are starting
+# points; `cargo update` / the Tauri CLI may adjust them on first build.
+
+[lib]
+name = "nexus_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

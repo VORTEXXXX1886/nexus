@@ -3,93 +3,519 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NEXUS — Agentic Execution</title>
+<title>NEXUS — Agentic Execution Harness</title>
 <style>
-  :root { color-scheme: dark; --bg:#0b0f17; --card:#121a2a; --line:#22304d; --text:#e8eefc; --muted:#93a4c4; --accent:#5eead4; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--text); }
-  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 60px; }
-  h1 { letter-spacing: .35em; margin: 0; } .sub { color: var(--muted); margin: 6px 0 28px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; }
-  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
-  input, select, textarea { width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); background:#0d1424; color:var(--text); }
-  button { margin-top:16px; padding:12px 22px; border:0; border-radius:10px; background:var(--accent); color:#04241d; font-weight:700; cursor:pointer; }
-  button:disabled { opacity:.5; }
-  .step { border-left:3px solid var(--line); padding:8px 0 8px 14px; margin:12px 0; }
-  .step.running { border-color:#fbbf24; } .step.done { border-color:var(--accent); } .step.failed { border-color:#f87171; }
-  .step b { text-transform: capitalize; } .meta { color:var(--muted); font-size:12px; }
-  .out { white-space:pre-wrap; margin-top:6px; line-height:1.5; }
+  :root{color-scheme:dark;--bg:#0a0e16;--panel:#101827;--panel2:#0d1424;--line:#1f2c47;
+    --text:#e8eefc;--muted:#8fa1c2;--faint:#5d6f92;--accent:#5eead4;--accent-dim:#134e4a;
+    --amber:#fbbf24;--red:#f87171;--green:#34d399;--radius:12px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+  .app{display:flex;min-height:100vh}
+  aside{width:232px;flex:0 0 232px;background:var(--panel);border-right:1px solid var(--line);
+    display:flex;flex-direction:column;padding:20px 14px;gap:6px}
+  .logo{font-size:22px;font-weight:800;letter-spacing:.35em;padding:2px 10px 0}
+  .tagline{font-size:11px;color:var(--muted);padding:2px 10px 18px;line-height:1.5}
+  nav{display:flex;flex-direction:column;gap:2px}
+  nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;
+    color:var(--muted);font:inherit;font-size:14px;padding:10px;border-radius:8px;cursor:pointer}
+  nav button:hover{background:var(--panel2);color:var(--text)}
+  nav button.active{background:var(--accent-dim);color:var(--accent);font-weight:600}
+  nav .ico{width:18px;text-align:center;font-size:14px}
+  .side-foot{margin-top:auto;border-top:1px solid var(--line);padding:14px 10px 0;font-size:12px;color:var(--muted)}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--faint);margin-right:7px;vertical-align:1px}
+  .dot.ok{background:var(--green)} .dot.bad{background:var(--red)} .dot.busy{background:var(--amber)}
+  .side-foot .row{margin:5px 0;word-break:break-all}
+  main{flex:1;min-width:0;padding:26px 30px 60px;max-width:1060px}
+  h2{margin:0 0 4px;font-size:20px}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 20px;line-height:1.55}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+  .card h3{margin:0 0 12px;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  label{display:block;font-size:12px;color:var(--muted);margin:12px 0 4px}
+  input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);font:inherit;font-size:14px}
+  textarea{resize:vertical}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 16px}
+  button.primary{margin-top:16px;padding:12px 26px;border:0;border-radius:10px;background:var(--accent);
+    color:#04241d;font:inherit;font-weight:700;cursor:pointer}
+  button.primary:disabled{opacity:.45;cursor:default}
+  button.ghost{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;
+    padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+  button.ghost:hover{color:var(--text)}
+  .meta{color:var(--muted);font-size:12px;line-height:1.6}
+  .status-line{margin-top:14px;font-size:13px;color:var(--muted)}
+  .status-line.error{color:var(--red)} .status-line.ok{color:var(--green)}
+  .dag{display:flex;align-items:stretch;overflow-x:auto;padding:6px 2px}
+  .node{min-width:150px;flex:1;background:var(--panel2);border:1px solid var(--line);
+    border-radius:var(--radius);padding:14px;text-align:center}
+  .node .name{font-weight:700;text-transform:capitalize}
+  .node .state{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-top:4px}
+  .node .stat{font-size:11px;color:var(--muted);margin-top:8px;min-height:14px}
+  .node.running{border-color:var(--amber)} .node.running .state{color:var(--amber)}
+  .node.done{border-color:var(--accent)} .node.done .state{color:var(--accent)}
+  .node.failed{border-color:var(--red)} .node.failed .state{color:var(--red)}
+  .node .pulse{display:none;width:8px;height:8px;border-radius:50%;background:var(--amber);
+    margin:0 auto 8px;animation:pulse 1s infinite alternate}
+  .node.running .pulse{display:block}
+  @keyframes pulse{from{opacity:.25}to{opacity:1}}
+  .connector{flex:0 0 34px;align-self:center;text-align:center;color:var(--faint);font-size:18px}
+  .console{background:#070b12;border:1px solid var(--line);border-radius:var(--radius);padding:16px;
+    font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.65;
+    white-space:pre-wrap;word-break:break-word;max-height:460px;overflow-y:auto}
+  .console .step-head{color:var(--accent);font-weight:700}
+  .console .step-meta{color:var(--faint)} .console .err{color:var(--red)}
+  .console:empty::after{content:"Run output streams here, token by token.";color:var(--faint)}
+  .item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:var(--panel2)}
+  .item .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .item .title{font-weight:600;font-size:14px}
+  .badge{font-size:11px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+  .badge.ok{color:var(--green);border-color:var(--green)}
+  .badge.bad{color:var(--red);border-color:var(--red)}
+  .badge.warn{color:var(--amber);border-color:var(--amber)}
+  .empty{color:var(--faint);font-size:13px;padding:8px 0}
+  .view{display:none} .view.active{display:block}
+  @media (max-width:760px){.app{flex-direction:column}
+    aside{width:100%;flex:none;flex-direction:row;flex-wrap:wrap;align-items:center}
+    nav{flex-direction:row;flex-wrap:wrap}.side-foot{display:none}
+    main{padding:20px 16px 50px}.grid2,.grid3{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<main>
-  <h1>NEXUS</h1>
-  <p class="sub">Open-source, model-independent agentic execution. Working browser demo of the core: routing → task DAG → verification. The Tauri desktop shell is roadmap phase 8.</p>
-  <div class="card">
-    <label>Objective</label>
-    <textarea id="objective" rows="2">Explain how multi-agent orchestration helps software teams</textarea>
-    <label>Mode</label>
-    <select id="mode">
-      <option value="mock">Mock provider (offline, instant)</option>
-      <option value="ollama" selected>Ollama local model</option>
-    </select>
-    <label>Model (Ollama)</label>
-    <input id="model" value="qwen3:4b">
-    <label>Endpoint (OpenAI-compatible)</label>
-    <input id="endpoint" value="http://localhost:11434/v1">
-    <button id="run">Run agents</button>
-    <p class="meta" id="status">Idle. For Ollama, start it first (ollama serve) — if the browser blocks the call, set OLLAMA_ORIGINS=* and restart Ollama.</p>
-  </div>
-  <div class="card" id="results"><p class="meta">Results will appear here: research → plan → summary.</p></div>
-</main>
+<div class="app">
+  <aside>
+    <div><div class="logo">NEXUS</div>
+    <div class="tagline">Model-independent agentic execution harness</div></div>
+    <nav id="nav">
+      <button data-view="run" class="active"><span class="ico">▶</span>Run</button>
+      <button data-view="agents"><span class="ico">⬡</span>Agents</button>
+      <button data-view="memory"><span class="ico">▦</span>Memory</button>
+      <button data-view="verification"><span class="ico">✓</span>Verification</button>
+      <button data-view="settings"><span class="ico">⚙</span>Settings</button>
+    </nav>
+    <div class="side-foot">
+      <div class="row"><span class="dot" id="provider-dot"></span><span id="provider-status">Provider not checked</span></div>
+      <div class="row" id="provider-detail"></div>
+      <div class="row" style="color:var(--faint)">Browser harness demo — native Tauri shell is roadmap phase 8.</div>
+    </div>
+  </aside>
+  <main>
+    <section class="view active" id="view-run">
+      <h2>Run</h2>
+      <p class="sub">Objective → research → plan → summary task DAG, streamed live from your
+        local model. Thinking is <b>off</b> by default and output is capped, so first tokens
+        arrive in seconds rather than after a minute of silent reasoning.</p>
+      <div class="card">
+        <h3>Objective</h3>
+        <textarea id="objective" rows="2">Explain how multi-agent orchestration helps software teams</textarea>
+        <div class="grid3">
+          <div><label>Mode</label>
+            <select id="mode">
+              <option value="ollama">Ollama local model</option>
+              <option value="mock">Mock provider (offline)</option>
+            </select></div>
+          <div><label>Model</label><input id="model" value="qwen3:4b"></div>
+          <div><label>Thinking</label>
+            <select id="thinking">
+              <option value="off">Off (fast)</option>
+              <option value="on">On (slow, deeper)</option>
+            </select></div>
+        </div>
+        <button class="primary" id="run-btn">Run agents</button>
+        <button class="ghost" id="stop-btn" style="display:none;margin-left:10px">Stop</button>
+        <div class="status-line" id="run-status">Idle.</div>
+      </div>
+      <div class="card"><h3>Agent DAG</h3><div class="dag" id="dag"></div></div>
+      <div class="card">
+        <h3>Streaming output</h3>
+        <div class="console" id="console"></div>
+        <p class="meta" id="run-stats" style="margin-top:10px"></p>
+      </div>
+      <div class="card">
+        <h3>Run history</h3>
+        <div id="history"></div>
+        <button class="ghost" id="clear-history">Clear history</button>
+        <span class="meta">Stored in this browser (localStorage) only.</span>
+      </div>
+    </section>
+
+    <section class="view" id="view-agents">
+      <h2>Agents</h2>
+      <p class="sub">The three agents in the demo DAG. In the full core these are registered
+        agent definitions with capabilities, executed by the orchestrator package with
+        dependency validation, concurrency limits and checkpoint/resume (23/23 tests).</p>
+      <div id="agents-list"></div>
+    </section>
+
+    <section class="view" id="view-memory">
+      <h2>Memory — Project Brain</h2>
+      <p class="sub">Notes saved here live in this browser (localStorage). The core Project
+        Brain package persists decisions and execution history to an append-only JSONL store
+        with token-scored search; this view is the local demo equivalent.</p>
+      <div class="card">
+        <h3>Add note</h3>
+        <input id="note-title" placeholder="Title">
+        <label>Note</label>
+        <textarea id="note-body" rows="3" placeholder="Decision, finding, or execution note…"></textarea>
+        <button class="primary" id="note-add">Save note</button>
+      </div>
+      <div class="card">
+        <h3>Search</h3>
+        <input id="note-search" placeholder="Search notes…">
+        <div id="notes" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-verification">
+      <h2>Verification</h2>
+      <p class="sub">Evidence-based claims: a claim is only <b>supported</b> with passing
+        evidence attached; a correct decline is never counted as a success. The demo below
+        mirrors the core verification package's claim report logic.</p>
+      <div class="card">
+        <h3>Claim report (illustrative demo data)</h3>
+        <div id="claims"></div>
+        <p class="meta" id="claim-summary"></p>
+        <button class="ghost" id="claims-rerun">Re-run demo report</button>
+      </div>
+    </section>
+
+    <section class="view" id="view-settings">
+      <h2>Settings</h2>
+      <p class="sub">Saved in this browser (localStorage). No API keys are stored — local
+        Ollama needs none, and cloud keys belong in environment variables, never in a page.</p>
+      <div class="card">
+        <h3>Provider</h3>
+        <label>Endpoint (OpenAI-compatible base; native Ollama API is derived from it)</label>
+        <input id="set-endpoint" value="http://localhost:11434/v1">
+        <div class="grid2">
+          <div><label>Default model</label><input id="set-model" value="qwen3:4b"></div>
+          <div><label>Default mode</label>
+            <select id="set-mode">
+              <option value="ollama">Ollama local model</option>
+              <option value="mock">Mock provider (offline)</option>
+            </select></div>
+        </div>
+        <button class="ghost" id="check-provider" style="margin-top:16px">Check provider</button>
+        <span class="meta" id="check-result"></span>
+      </div>
+      <div class="card">
+        <h3>Generation</h3>
+        <div class="grid3">
+          <div><label>Temperature</label><input id="set-temp" type="number" step="0.1" min="0" max="2" value="0.7"></div>
+          <div><label>Max output tokens / step</label><input id="set-max" type="number" min="16" max="4096" value="256"></div>
+          <div><label>Thinking default</label>
+            <select id="set-thinking">
+              <option value="off">Off (fast)</option>
+              <option value="on">On (slow, deeper)</option>
+            </select></div>
+        </div>
+        <p class="meta" style="margin-top:14px">Speed tips: thinking off is the big win on Qwen3
+          (48–85s/step → first tokens in seconds). Smaller models such as
+          <code>qwen3:1.7b</code> are much faster on CPU. Lower max tokens for snappier steps.</p>
+        <button class="primary" id="save-settings">Save settings</button>
+        <span class="meta" id="save-result"></span>
+      </div>
+    </section>
+  </main>
+</div>
 <script>
+"use strict";
 const $ = id => document.getElementById(id);
-async function ask(prompt) {
-  if ($("mode").value === "mock") {
-    await new Promise(r => setTimeout(r, 300));
-    return "[mock] " + prompt.slice(0, 120);
-  }
-  const res = await fetch($("endpoint").value.replace(/\/$/, "") + "/chat/completions", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ model: $("model").value, messages: [{ role: "user", content: prompt }] }),
-  });
-  if (!res.ok) throw new Error("Model endpoint returned " + res.status);
-  const data = await res.json();
-  return data.choices[0].message.content;
+const LS = { settings:"nexus.settings", history:"nexus.history", notes:"nexus.notes" };
+const load = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const settings = Object.assign(
+  { endpoint:"http://localhost:11434/v1", model:"qwen3:4b", mode:"ollama",
+    temperature:0.7, maxTokens:256, thinking:"off" },
+  load(LS.settings, {}));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+$("nav").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-view]");
+  if (!btn) return;
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b === btn));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + btn.dataset.view));
+});
+
+function applySettingsToForm() {
+  $("set-endpoint").value = settings.endpoint;
+  $("set-model").value = settings.model;
+  $("set-mode").value = settings.mode;
+  $("set-temp").value = settings.temperature;
+  $("set-max").value = settings.maxTokens;
+  $("set-thinking").value = settings.thinking;
+  $("mode").value = settings.mode;
+  $("model").value = settings.model;
+  $("thinking").value = settings.thinking;
+  $("provider-detail").textContent =
+    settings.mode === "mock" ? "Mock provider (offline)" : settings.model + " @ " + settings.endpoint;
 }
-$("run").onclick = async () => {
+$("save-settings").onclick = () => {
+  settings.endpoint = $("set-endpoint").value.trim();
+  settings.model = $("set-model").value.trim();
+  settings.mode = $("set-mode").value;
+  settings.temperature = Number($("set-temp").value) || 0.7;
+  settings.maxTokens = Math.max(16, Number($("set-max").value) || 256);
+  settings.thinking = $("set-thinking").value;
+  save(LS.settings, settings); applySettingsToForm();
+  $("save-result").textContent = "Saved.";
+  checkProvider();
+};
+$("mode").onchange = () => { settings.mode = $("mode").value; save(LS.settings, settings); applySettingsToForm(); checkProvider(); };
+$("model").onchange = () => { settings.model = $("model").value.trim(); save(LS.settings, settings); applySettingsToForm(); };
+$("thinking").onchange = () => { settings.thinking = $("thinking").value; save(LS.settings, settings); };
+
+const nativeBase = () => settings.endpoint.replace(/\/+$/, "").replace(/\/v1$/, "");
+
+async function checkProvider() {
+  const dot = $("provider-dot"), label = $("provider-status");
+  if (settings.mode === "mock") {
+    dot.className = "dot ok"; label.textContent = "Mock provider ready";
+    $("check-result").textContent = "Mock mode: no network needed.";
+    return;
+  }
+  dot.className = "dot busy"; label.textContent = "Checking Ollama…";
+  try {
+    const res = await fetch(nativeBase() + "/api/tags");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const names = (data.models || []).map(m => m.name);
+    const has = names.some(n => n === settings.model || n.startsWith(settings.model + ":"));
+    dot.className = "dot " + (has ? "ok" : "bad");
+    label.textContent = has ? "Ollama ready" : "Ollama up, model missing";
+    $("check-result").textContent = has
+      ? "Connected. Models: " + names.join(", ")
+      : "Connected, but \"" + settings.model + "\" is not pulled. Run: ollama pull " + settings.model;
+  } catch (err) {
+    dot.className = "dot bad"; label.textContent = "Ollama unreachable";
+    $("check-result").textContent =
+      "Cannot reach " + nativeBase() + " (" + err.message + "). Start Ollama (ollama serve). " +
+      "If it is running, the browser may be blocked by CORS: restart Ollama with OLLAMA_ORIGINS=* set.";
+  }
+}
+$("check-provider").onclick = checkProvider;
+
+const STEPS = [
+  { id:"research", agent:"Researcher", role:"Gathers the facts for the objective",
+    prompt: o => `Research this objective in 2-3 sentences: ${o}` },
+  { id:"plan", agent:"Planner", role:"Turns research into a concrete plan",
+    prompt: (o, out) => `Given this research: "${out.research}" — give a 3-step plan for: ${o}` },
+  { id:"summary", agent:"Summariser", role:"Distils the run into one takeaway",
+    prompt: (o, out) => `Summarise in one sentence. Research: "${out.research}" Plan: "${out.plan}"` },
+];
+function renderDag(states = {}) {
+  $("dag").innerHTML = STEPS.map((s, i) => {
+    const st = states[s.id] || {};
+    const node = `<div class="node ${st.state || ""}"><div class="pulse"></div>` +
+      `<div class="name">${s.id}</div><div class="state">${st.state || "pending"}</div>` +
+      `<div class="stat">${st.stat || ""}</div></div>`;
+    return i === 0 ? node : `<div class="connector">→</div>` + node;
+  }).join("");
+}
+renderDag();
+
+$("agents-list").innerHTML = STEPS.map((s, i) => `
+  <div class="item"><div class="top">
+    <span class="title">${s.agent} <span class="meta">(${s.id})</span></span>
+    <span class="badge ok">registered</span>
+  </div><p class="meta" style="margin:8px 0 0">${s.role}. Depends on: ${i === 0 ? "—" : STEPS[i-1].id}.</p></div>`).join("");
+
+let aborter = null;
+async function streamStep(prompt, onToken) {
+  if (settings.mode === "mock") {
+    const text = "[mock] " + prompt.slice(0, 160);
+    for (const word of text.split(" ")) {
+      if (aborter?.signal.aborted) throw new DOMException("Stopped", "AbortError");
+      onToken(word + " ");
+      await new Promise(r => setTimeout(r, 25));
+    }
+    return { tokens: text.split(" ").length };
+  }
+  let res;
+  try {
+    res = await fetch(nativeBase() + "/api/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      signal: aborter.signal,
+      body: JSON.stringify({
+        model: settings.model,
+        stream: true,
+        think: settings.thinking === "on",
+        messages: [{ role: "user", content: prompt }],
+        options: { temperature: settings.temperature, num_predict: settings.maxTokens },
+      }),
+    });
+  } catch (err) {
+    if (err.name === "AbortError") throw err;
+    throw new Error("Cannot reach Ollama at " + nativeBase() + " (" + err.message + "). " +
+      "Start it with `ollama serve`; if it is running, restart it with OLLAMA_ORIGINS=* " +
+      "so the browser is allowed to call it.");
+  }
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error("Ollama returned HTTP " + res.status + (body ? ": " + body.slice(0, 200) : "") +
+      (res.status === 404 ? " — pull the model first: ollama pull " + settings.model : ""));
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "", tokens = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop();
+    for (const line of lines) {
+      if (!line.trim()) continue;
+      let chunk;
+      try { chunk = JSON.parse(line); } catch { continue; }
+      const piece = chunk.message?.content || "";
+      if (piece) { tokens += 1; onToken(piece); }
+      if (chunk.done && chunk.eval_count) tokens = chunk.eval_count;
+    }
+  }
+  return { tokens };
+}
+
+$("run-btn").onclick = async () => {
   const objective = $("objective").value.trim();
   if (!objective) return;
-  $("run").disabled = true;
-  $("results").innerHTML = "";
-  const steps = [
-    ["research", `Research this objective in 2-3 sentences: ${objective}`],
-    ["plan", null],
-    ["summary", null],
-  ];
-  const outputs = {};
-  try {
-    for (const [name, fixed] of steps) {
-      const el = document.createElement("div");
-      el.className = "step running";
-      el.innerHTML = `<b>${name}</b> <span class="meta">running…</span><div class="out"></div>`;
-      $("results").appendChild(el);
-      const prompt = fixed
-        || (name === "plan" ? `Given this research: "${outputs.research}" — give a 3-step plan.` : `Summarise in one sentence. Research: "${outputs.research}" Plan: "${outputs.plan}"`);
-      const t0 = Date.now();
-      outputs[name] = await ask(prompt);
-      el.className = "step done";
-      el.querySelector(".meta").textContent = `${Date.now() - t0} ms`;
-      el.querySelector(".out").textContent = outputs[name];
+  settings.mode = $("mode").value;
+  settings.model = $("model").value.trim();
+  settings.thinking = $("thinking").value;
+  save(LS.settings, settings); applySettingsToForm();
+  aborter = new AbortController();
+  $("run-btn").disabled = true;
+  $("stop-btn").style.display = "";
+  const status = $("run-status");
+  status.className = "status-line";
+  status.textContent = "Running… tokens stream as the model produces them.";
+  const cons = $("console");
+  cons.innerHTML = "";
+  $("run-stats").textContent = "";
+  const states = {}, outputs = {}, stepStats = [];
+  renderDag(states);
+  const runStart = Date.now();
+  let failed = null;
+  for (const step of STEPS) {
+    states[step.id] = { state: "running" };
+    renderDag(states);
+    const head = document.createElement("div");
+    head.innerHTML = `<span class="step-head">▸ ${step.id}</span> <span class="step-meta">(${step.agent})</span>`;
+    cons.appendChild(head);
+    const out = document.createElement("div");
+    cons.appendChild(out);
+    const t0 = Date.now();
+    let firstTokenMs = null, text = "";
+    try {
+      const { tokens } = await streamStep(step.prompt(objective, outputs), piece => {
+        if (firstTokenMs === null) firstTokenMs = Date.now() - t0;
+        text += piece;
+        out.textContent = text;
+        cons.scrollTop = cons.scrollHeight;
+      });
+      outputs[step.id] = text.trim();
+      const secs = ((Date.now() - t0) / 1000).toFixed(1);
+      const ttft = firstTokenMs === null ? "—" : (firstTokenMs / 1000).toFixed(1) + "s";
+      states[step.id] = { state: "done", stat: `${secs}s · first token ${ttft}` };
+      stepStats.push({ step: step.id, seconds: Number(secs), firstToken: ttft, tokens });
+      const meta = document.createElement("div");
+      meta.innerHTML = `<span class="step-meta">— ${secs}s · first token ${ttft} · ~${tokens} tokens</span>`;
+      cons.appendChild(meta);
+    } catch (err) {
+      failed = err;
+      states[step.id] = { state: "failed", stat: err.name === "AbortError" ? "stopped" : "error" };
+      const meta = document.createElement("div");
+      meta.innerHTML = `<span class="err">${esc(err.name === "AbortError" ? "Stopped by user." : err.message)}</span>`;
+      cons.appendChild(meta);
+      renderDag(states);
+      break;
     }
-    $("status").textContent = "DAG complete: research → plan → summary. PASS";
-  } catch (err) {
-    $("status").textContent = "Failed: " + err.message + " — check Ollama is running and OLLAMA_ORIGINS allows this page, or switch to Mock mode.";
-  } finally {
-    $("run").disabled = false;
+    renderDag(states);
   }
+  const totalSecs = ((Date.now() - runStart) / 1000).toFixed(1);
+  $("run-stats").textContent = stepStats.length
+    ? `Total ${totalSecs}s · ` + stepStats.map(s => `${s.step} ${s.seconds}s (first token ${s.firstToken}, ~${s.tokens} tok)`).join(" · ")
+    : "";
+  if (failed) {
+    status.className = "status-line error";
+    status.textContent = failed.name === "AbortError" ? "Stopped." : "Failed: " + failed.message;
+  } else {
+    status.className = "status-line ok";
+    status.textContent = `DAG complete: research → plan → summary in ${totalSecs}s. PASS`;
+  }
+  const history = load(LS.history, []);
+  history.unshift({ at: new Date().toISOString(), objective, mode: settings.mode,
+    model: settings.mode === "mock" ? "mock" : settings.model, thinking: settings.thinking,
+    seconds: Number(totalSecs), ok: !failed, summary: outputs.summary || "" });
+  save(LS.history, history.slice(0, 30));
+  renderHistory();
+  $("run-btn").disabled = false;
+  $("stop-btn").style.display = "none";
+  aborter = null;
 };
+$("stop-btn").onclick = () => aborter?.abort();
+
+function renderHistory() {
+  const history = load(LS.history, []);
+  $("history").innerHTML = history.length ? history.map(h => `
+    <div class="item"><div class="top">
+      <span class="title">${esc(h.objective)}</span>
+      <span class="badge ${h.ok ? "ok" : "bad"}">${h.ok ? "PASS" : "FAILED"}</span>
+    </div><p class="meta" style="margin:6px 0 0">${new Date(h.at).toLocaleString()} · ${esc(h.model)} ·
+      thinking ${h.thinking} · ${h.seconds}s${h.summary ? " · " + esc(h.summary) : ""}</p></div>`).join("")
+    : `<div class="empty">No runs yet.</div>`;
+}
+$("clear-history").onclick = () => { save(LS.history, []); renderHistory(); };
+renderHistory();
+
+function renderNotes() {
+  const q = $("note-search").value.trim().toLowerCase();
+  const notes = load(LS.notes, []).filter(n => !q || (n.title + " " + n.body).toLowerCase().includes(q));
+  $("notes").innerHTML = notes.length ? notes.map(n => `
+    <div class="item"><div class="top">
+      <span class="title">${esc(n.title)}</span>
+      <span class="meta">${new Date(n.at).toLocaleString()}</span>
+    </div><p class="meta" style="margin:6px 0 0">${esc(n.body)}</p></div>`).join("")
+    : `<div class="empty">No notes${q ? " match that search" : " yet"}.</div>`;
+}
+$("note-add").onclick = () => {
+  const title = $("note-title").value.trim(), body = $("note-body").value.trim();
+  if (!title && !body) return;
+  const notes = load(LS.notes, []);
+  notes.unshift({ at: new Date().toISOString(), title: title || "(untitled)", body });
+  save(LS.notes, notes.slice(0, 200));
+  $("note-title").value = ""; $("note-body").value = "";
+  renderNotes();
+};
+$("note-search").oninput = renderNotes;
+renderNotes();
+
+function renderClaims() {
+  const claims = [
+    { claim: "Test suite passes (23/23)", outcome: "supported", evidence: ["node --test exit 0, output hashed"] },
+    { claim: "Desktop Tauri shell shipped", outcome: "supported", evidence: [] },
+    { claim: "Model quality on unseen tasks", outcome: "declined", evidence: [] },
+  ];
+  let supported = 0, unsupported = 0, declined = 0;
+  $("claims").innerHTML = claims.map(c => {
+    let badge, cls;
+    if (c.outcome === "declined") { declined++; badge = "DECLINED (not a success)"; cls = "warn"; }
+    else if (c.evidence.length) { supported++; badge = "SUPPORTED"; cls = "ok"; }
+    else { unsupported++; badge = "UNSUPPORTED (no passing evidence)"; cls = "bad"; }
+    return `<div class="item"><div class="top">
+      <span class="title">${esc(c.claim)}</span><span class="badge ${cls}">${badge}</span>
+    </div><p class="meta" style="margin:6px 0 0">Evidence: ${c.evidence.length ? esc(c.evidence.join("; ")) : "none"}</p></div>`;
+  }).join("");
+  const judged = supported + unsupported;
+  $("claim-summary").textContent =
+    `${supported} supported · ${unsupported} unsupported · ${declined} declined · ` +
+    `support rate ${judged ? (supported / judged).toFixed(2) : "—"} (declines excluded, never successes).`;
+}
+$("claims-rerun").onclick = renderClaims;
+renderClaims();
+
+applySettingsToForm();
+checkProvider();
 </script>
 </body>
 </html>
