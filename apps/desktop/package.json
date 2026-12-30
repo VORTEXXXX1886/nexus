@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "NEXUS desktop harness UI (self-contained index.html) + Tauri 2 shell scaffold",
+  "description": "NEXUS desktop harness: local server, browser interface, Tauri shell scaffold",
   "scripts": {
+    "start": "node launch.mjs",
     "dev": "node serve.mjs",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NEXUS — Agentic Execution Harness</title>
+<title>NEXUS</title>
 <style>
   :root{
-    --side:#171717; --side-hover:#212121; --bg:#212121; --card:#2f2f2f; --card2:#262626;
+    --side:#171717; --side-hover:#212121; --bg:#212121; --card:#2f2f2f;
     --line:rgba(255,255,255,.09); --text:#ececec; --muted:#b4b4b4; --faint:#8e8e8e;
     --accent:#5eead4; --danger:#f87171; --amber:#fbbf24;
   }
@@ -14,28 +14,32 @@
   html,body{height:100%}
   body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);display:flex;overflow:hidden}
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  svg{width:18px;height:18px;flex:0 0 18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#3d3d3d;border-radius:8px}
 
-  /* ---------- Sidebar ---------- */
   #sidebar{width:264px;flex:0 0 264px;background:var(--side);display:flex;flex-direction:column;padding:10px 8px;gap:2px}
   .side-top{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 10px}
-  .wordmark{font-size:17px;font-weight:650;letter-spacing:.14em;display:flex;align-items:center;gap:5px}
-  .wordmark .chev{color:var(--muted);font-size:12px;letter-spacing:0}
+  .wordmark{font-size:17px;font-weight:650;letter-spacing:.14em}
   .icon-btn{width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
   .icon-btn:hover{background:var(--side-hover);color:var(--text)}
   .nav-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:10px;font-size:14px}
   .nav-row:hover{background:var(--side-hover)}
-  .nav-row.active{background:#2a2a2a}
   .side-label{font-size:12px;color:var(--faint);padding:16px 10px 6px}
-  .folder{color:var(--muted)} .folder .count{margin-left:auto;font-size:11px;color:var(--faint)}
+  .folder .count{margin-left:auto;font-size:11px;color:var(--faint)}
+  .ws-path{color:var(--faint);font-size:11px;padding:0 10px 4px 38px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #searchBox{display:none;margin:4px 2px 8px}
   #searchBox input{width:100%;background:#262626;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:8px 10px;outline:none}
   #recents{overflow-y:auto;flex:1;min-height:60px}
-  .recent{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:10px;font-size:14px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .recent{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:8px 10px;border-radius:10px;font-size:14px}
   .recent:hover{background:var(--side-hover)}
+  .recent .grow{flex:1;min-width:0}
+  .recent .title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .recent small{display:block;color:var(--faint);font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .recent .badge{float:right;font-size:10px;padding:1px 6px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+  .recent .badge{font-size:10px;padding:1px 6px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
   .badge.pass{color:var(--accent)} .badge.fail{color:var(--danger)}
+  .recent .del{color:var(--faint);padding:2px 6px;border-radius:6px;display:none}
+  .recent:hover .del{display:block}
+  .recent .del:hover{color:var(--danger);background:#2a2a2a}
   .empty-note{color:var(--faint);font-size:13px;padding:6px 10px}
   .side-bottom{border-top:1px solid var(--line);padding-top:8px}
   .provider{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:12px;color:var(--muted)}
@@ -44,9 +48,8 @@
   .user-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:10px;font-size:14px}
   .user-row:hover{background:var(--side-hover)}
   .avatar{width:28px;height:28px;border-radius:50%;background:#7c3aed;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:0 0 28px}
-  .user-row .gear{margin-left:auto;color:var(--faint)}
+  .user-row .gear{margin-left:auto;color:var(--faint);display:inline-flex}
 
-  /* ---------- Main ---------- */
   #main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
   .topbar{display:flex;align-items:center;justify-content:center;padding:12px 16px;position:relative}
   .pill-toggle{display:flex;background:#171717;border-radius:99px;padding:3px}
@@ -56,9 +59,9 @@
   .menu-btn{display:none}
   #scroll{flex:1;overflow-y:auto}
   .centre{max-width:768px;margin:0 auto;padding:0 20px;width:100%}
-  #emptyState{padding-top:16vh;text-align:center}
+  #emptyState{padding-top:15vh;text-align:center}
   #emptyState h1{font-size:32px;font-weight:550;margin:0 0 34px}
-  #thread{padding:24px 0 30px;display:none;flex-direction:column;gap:22px}
+  #thread{padding:24px 0 30px;display:none;flex-direction:column;gap:20px}
   .msg-user{align-self:flex-end;background:#303030;border-radius:22px;padding:12px 18px;max-width:75%;line-height:1.55;white-space:pre-wrap}
   .msg-agent{line-height:1.65}
   .step-label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;gap:10px;align-items:center;margin-bottom:6px}
@@ -69,33 +72,71 @@
   @keyframes pulse{50%{opacity:.35}}
   .msg-agent .body{white-space:pre-wrap;word-wrap:break-word}
   .msg-agent .body code{background:#171717;padding:1px 5px;border-radius:5px;font-size:.92em}
+  .tool-card{background:#1a1a1a;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px}
+  .tool-card .tool-head{display:flex;gap:8px;align-items:center;color:var(--muted);font-weight:600}
+  .tool-card pre{margin:8px 0 0;white-space:pre-wrap;word-wrap:break-word;color:var(--muted);font-size:12px;max-height:220px;overflow:auto}
   .sys-note{color:var(--muted);font-size:13px;line-height:1.6}
   .sys-note.error{color:var(--danger)}
+  .attach-chip{display:inline-flex;gap:6px;align-items:center;background:#303030;border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:12px;margin:0 6px 8px 0}
+  .attach-chip button{color:var(--faint)}
 
-  /* ---------- Composer ---------- */
-  #composerWrap{padding:10px 20px 26px}
+  #composerWrap{padding:10px 20px 24px}
   .composer{max-width:768px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:14px 14px 10px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
   .composer textarea{width:100%;background:none;border:0;outline:none;resize:none;color:var(--text);font:inherit;font-size:16px;line-height:1.5;padding:4px 8px;max-height:180px}
   .composer textarea::placeholder{color:var(--faint)}
   .composer-row{display:flex;align-items:center;gap:6px;margin-top:6px}
   .round-btn{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);flex:0 0 36px}
   .round-btn:hover{background:#3d3d3d;color:var(--text)}
+  .round-btn:disabled{opacity:.35;cursor:default}
+  .round-btn.recording{color:var(--danger)}
   .approve-btn{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);padding:8px 10px;border-radius:99px}
   .approve-btn:hover{background:#3d3d3d;color:var(--text)}
   .spacer{flex:1}
   .model-btn{display:flex;align-items:baseline;gap:7px;padding:8px 10px;border-radius:99px;font-size:14px}
   .model-btn:hover{background:#3d3d3d}
   .model-btn .effort{color:var(--faint)}
-  #sendBtn{background:#fff;color:#000;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;font-size:17px;font-weight:700}
+  #sendBtn{background:#fff;color:#000;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px}
+  #sendBtn svg{stroke:#000}
   #sendBtn:disabled{opacity:.35;cursor:default}
-  #stopBtn{display:none;background:#fff;color:#000;width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;flex:0 0 36px;font-size:13px}
+  #stopBtn{display:none;background:#fff;color:#000;width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;flex:0 0 36px}
+  #stopBtn svg{stroke:#000;fill:#000}
   .under-pills{max-width:768px;margin:12px auto 0;display:flex;gap:8px;flex-wrap:wrap}
   .under-pill{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:14px;color:var(--muted);background:rgba(255,255,255,.02)}
   .under-pill:hover{background:#2a2a2a;color:var(--text)}
   .foot-note{max-width:768px;margin:14px auto 0;text-align:center;color:var(--faint);font-size:12px}
 
-  /* ---------- Menus / popovers ---------- */
-  .menu{position:absolute;background:#2f2f2f;border:1px solid var(--line);border-radius:16px;padding:6px;min-width:230px;box-shadow:0 16px 44px rgba(0,0,0,.5);z-index:50;display:none}
+  /* right panel */
+  #panel{width:0;flex:0 0 0;background:var(--side);border-left:1px solid var(--line);overflow:hidden;transition:width .18s,flex-basis .18s;display:flex;flex-direction:column}
+  #panel.open{width:360px;flex-basis:360px}
+  .panel-head{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .panel-head h3{margin:0;font-size:15px;flex:1}
+  .panel-body{flex:1;overflow-y:auto;padding:12px 14px;font-size:13px}
+  .panel-body input[type=text]{width:100%;background:#262626;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:8px 10px;outline:none;margin:6px 0}
+  .panel-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text);margin:4px 4px 4px 0}
+  .panel-btn:hover{background:#2a2a2a}
+  .panel-btn.primary{background:#fff;color:#000;border-color:#fff;font-weight:600}
+  .tree-row{display:flex;align-items:center;gap:7px;width:100%;text-align:left;padding:5px 8px;border-radius:8px;font-size:13px;color:var(--text)}
+  .tree-row:hover{background:var(--side-hover)}
+  .tree-row .kind{color:var(--faint);display:inline-flex}
+  .tree-children{margin-left:16px;border-left:1px solid var(--line);padding-left:4px;display:none}
+  .tree-children.open{display:block}
+  .card-item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+  .card-item h4{margin:0 0 4px;font-size:14px}
+  .card-item p{margin:0 0 8px;color:var(--muted);line-height:1.5}
+  .card-item .meta{color:var(--faint);font-size:11px;margin-bottom:8px}
+  .switch{position:relative;width:38px;height:22px;border-radius:99px;background:#3d3d3d;flex:0 0 38px}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+  .switch.on{background:#0f766e}.switch.on::after{left:19px}
+  .row-flex{display:flex;align-items:center;gap:10px}
+  .file-view{white-space:pre-wrap;word-wrap:break-word;background:#141414;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;max-height:46vh;overflow:auto}
+  textarea.file-edit{width:100%;min-height:34vh;background:#141414;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px;font-family:ui-monospace,Consolas,monospace;font-size:12px;outline:none}
+  .hit{padding:7px 8px;border-radius:8px;cursor:pointer}
+  .hit:hover{background:var(--side-hover)}
+  .hit small{display:block;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .log-row{padding:6px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+  .log-row b{color:var(--text)}
+
+  .menu{position:absolute;background:#2f2f2f;border:1px solid var(--line);border-radius:16px;padding:6px;min-width:240px;box-shadow:0 16px 44px rgba(0,0,0,.5);z-index:50;display:none}
   .menu.open{display:block}
   .menu h4{margin:8px 10px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:650}
   .menu button.item{display:flex;width:100%;text-align:left;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;font-size:14px}
@@ -108,10 +149,11 @@
   .menu input[type=text]{width:calc(100% - 20px);margin:0 10px 8px;background:#212121;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:8px 10px;outline:none}
   #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#111;border:1px solid var(--line);color:var(--text);padding:11px 18px;border-radius:14px;font-size:14px;display:none;z-index:60;max-width:88vw;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.5)}
 
-  @media (max-width:820px){
+  @media (max-width:900px){
     #sidebar{position:fixed;inset:0 auto 0 0;z-index:40;transform:translateX(-100%);transition:transform .2s}
     #sidebar.open{transform:none;box-shadow:20px 0 50px rgba(0,0,0,.5)}
     .menu-btn{display:inline-flex;position:absolute;left:12px}
+    #panel.open{position:fixed;inset:0 0 0 auto;z-index:45;width:min(360px,92vw);flex-basis:auto}
     #emptyState{padding-top:9vh} #emptyState h1{font-size:26px}
     .pill-toggle button{padding:7px 22px}
   }
@@ -121,96 +163,108 @@
 
 <aside id="sidebar">
   <div class="side-top">
-    <div class="wordmark">NEXUS <span class="chev">▾</span></div>
+    <div class="wordmark">NEXUS</div>
     <div>
-      <button class="icon-btn" id="bellBtn" title="Notifications">🔔</button>
-      <button class="icon-btn" id="searchBtn" title="Search run history">🔍</button>
+      <button class="icon-btn" id="logBtn" title="Action log"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+      <button class="icon-btn" id="searchBtn" title="Search run history"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     </div>
   </div>
-  <div id="searchBox"><input id="searchInput" type="text" placeholder="Search runs…"></div>
-  <button class="nav-row" id="newRunBtn"><span>✏️</span> New run</button>
+  <div id="searchBox"><input id="searchInput" type="text" placeholder="Search runs"></div>
+  <button class="nav-row" id="newRunBtn"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> New run</button>
 
-  <div class="side-label">Projects</div>
-  <button class="nav-row folder" id="projectRow"><span>📁</span> nexus <span class="count" id="projectCount"></span></button>
-  <div class="empty-note" style="padding-left:38px">Local repo · agentic execution core</div>
+  <div class="side-label">Workspace</div>
+  <button class="nav-row folder" id="projectRow"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg> <span id="wsName">nexus</span> <span class="count" id="projectCount"></span></button>
+  <div class="ws-path" id="wsPath"></div>
 
   <div class="side-label">Recents</div>
   <div id="recents"></div>
 
   <div class="side-bottom">
-    <div class="provider"><span class="dot" id="providerDot"></span><span id="providerText">Checking provider…</span></div>
+    <div class="provider"><span class="dot" id="providerDot"></span><span id="providerText">Checking provider</span></div>
     <button class="user-row" id="userRow">
-      <span class="avatar">MC</span> Mark Chee <span class="gear">⚙️</span>
+      <span class="avatar">MC</span> Mark Chee
+      <span class="gear"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z"/></svg></span>
     </button>
   </div>
 </aside>
 
 <div id="main">
   <div class="topbar">
-    <button class="icon-btn menu-btn" id="menuBtn" title="Menu">☰</button>
+    <button class="icon-btn menu-btn" id="menuBtn" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <div class="pill-toggle" role="tablist">
       <button id="modeChat">Chat</button>
       <button id="modeWork">Work</button>
     </div>
     <div class="top-right">
-      <button class="icon-btn" id="shareBtn" title="Share">↗</button>
-      <button class="icon-btn" id="moreBtn" title="More">•••</button>
+      <button class="icon-btn" id="gitBtn" title="Git status"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-5 3.5-8 5"/></svg></button>
+      <button class="icon-btn" id="panelBtn" title="Files panel"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
     </div>
   </div>
 
   <div id="scroll">
     <div class="centre">
-      <div id="emptyState">
-        <h1>What should we work on?</h1>
-      </div>
+      <div id="emptyState"><h1>What should we work on?</h1></div>
       <div id="thread"></div>
     </div>
   </div>
 
   <div id="composerWrap">
     <div class="composer">
+      <div id="attachments"></div>
       <textarea id="objective" rows="1" placeholder="Work with NEXUS"></textarea>
       <div class="composer-row">
-        <button class="round-btn" id="plusBtn" title="Attach (roadmap)">＋</button>
-        <button class="approve-btn" id="approveBtn" title="Approval mode">🛡️ <span id="approveLabel">Approve for me</span></button>
+        <button class="round-btn" id="plusBtn" title="Attach a file from the workspace"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="approve-btn" id="approveBtn" title="Approval mode">
+          <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span id="approveLabel">Approve for me</span>
+        </button>
         <div class="spacer"></div>
         <button class="model-btn" id="modelBtn" title="Model and reasoning effort">
           <span id="modelLabel">qwen3:4b</span><span class="effort" id="effortLabel">Medium</span>
         </button>
-        <button class="round-btn" id="micBtn" title="Voice input (roadmap)">🎤</button>
-        <button id="stopBtn" title="Stop">■</button>
-        <button id="sendBtn" title="Send">↑</button>
+        <button class="round-btn" id="micBtn" title="Voice input"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <button id="stopBtn" title="Stop"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1"/></svg></button>
+        <button id="sendBtn" title="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
       </div>
     </div>
     <div class="under-pills" id="underPills">
-      <button class="under-pill" id="chooseProjectBtn">📁 Choose project</button>
-      <button class="under-pill" id="filesBtn">🗂️ Files</button>
-      <button class="under-pill" id="pluginsBtn">🧩 Plugins</button>
+      <button class="under-pill" id="chooseProjectBtn"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg> Choose project</button>
+      <button class="under-pill" id="filesBtn"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg> Files</button>
+      <button class="under-pill" id="pluginsBtn"><svg viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0Z"/><path d="M12 17v5"/></svg> Plugins</button>
+      <button class="under-pill" id="skillsBtn"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg> Skills</button>
     </div>
-    <div class="foot-note" id="footNote">NEXUS runs locally. Work mode: research → plan → summary agent DAG. Chat mode: single reply.</div>
+    <div class="foot-note" id="footNote">Work mode can read and edit files and run commands in the workspace. Chat mode replies only.</div>
   </div>
 </div>
 
+<aside id="panel">
+  <div class="panel-head">
+    <h3 id="panelTitle">Files</h3>
+    <button class="icon-btn" id="panelClose" title="Close panel"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="panel-body" id="panelBody"></div>
+</aside>
+
 <div class="menu" id="modelMenu"></div>
 <div class="menu" id="approveMenu"></div>
-<div class="menu" id="projectMenu"></div>
 <div class="menu" id="settingsMenu"></div>
 <div id="toast"></div>
+<input type="file" id="fileInput" style="display:none">
 
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
 const EFFORTS = {
-  "Low":        { think:false, num_predict:128,  note:"Fast · thinking off · 128 tokens" },
-  "Medium":     { think:false, num_predict:256,  note:"Balanced · thinking off · 256 tokens" },
-  "High":       { think:true,  num_predict:512,  note:"Thinking on · 512 tokens" },
-  "Extra High": { think:true,  num_predict:1024, note:"Thinking on · 1024 tokens" },
+  "Low":        { think:false, num_predict:128,  note:"Thinking off, 128 tokens" },
+  "Medium":     { think:false, num_predict:256,  note:"Thinking off, 256 tokens" },
+  "High":       { think:true,  num_predict:512,  note:"Thinking on, 512 tokens" },
+  "Extra High": { think:true,  num_predict:1024, note:"Thinking on, 1024 tokens" },
 };
 const MODELS = [
-  { id:"qwen3:4b",  note:"Local · Ollama" },
-  { id:"qwen3:1.7b",note:"Local · Ollama · faster" },
-  { id:"llama3.1",  note:"Local · Ollama" },
-  { id:"mock",      note:"Offline mock · instant" },
+  { id:"qwen3:4b",  note:"Local, Ollama" },
+  { id:"qwen3:1.7b",note:"Local, Ollama, faster" },
+  { id:"llama3.1",  note:"Local, Ollama" },
+  { id:"mock",      note:"Offline mock, instant" },
 ];
 const DEFAULTS = { model:"qwen3:4b", effort:"Medium", approval:"auto", mode:"work",
                    endpoint:"http://localhost:11434/v1" };
@@ -218,15 +272,15 @@ let settings = { ...DEFAULTS };
 try { Object.assign(settings, JSON.parse(localStorage.getItem("nexus.settings") || "{}")); } catch {}
 let history = [];
 try { history = JSON.parse(localStorage.getItem("nexus.history") || "[]"); } catch {}
-let running = false, aborter = null, currentRunId = null;
+let running = false, aborter = null, attachments = [], workspace = { name:"nexus", path:"" };
 
 function saveSettings(){ localStorage.setItem("nexus.settings", JSON.stringify(settings)); }
 function saveHistory(){ localStorage.setItem("nexus.history", JSON.stringify(history.slice(0,50))); }
-function toast(msg, ms=3600){
+function toast(msg, ms=3800){
   const t = $("toast"); t.textContent = msg; t.style.display = "block";
   clearTimeout(t._h); t._h = setTimeout(()=> t.style.display="none", ms);
 }
-function esc(s){ return s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function renderMd(s){
   return esc(s)
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
@@ -234,7 +288,36 @@ function renderMd(s){
 }
 function nativeBase(){ return settings.endpoint.replace(/\/v1\/?$/,"").replace(/\/$/,""); }
 
-/* ---------- chrome / labels ---------- */
+/* ---------- local server API ---------- */
+async function api(path, options){
+  const res = await fetch(path, options);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+function approvalValue(actionLabel){
+  if (settings.approval === "auto") return "auto";
+  return confirm("Approve this action?\n\n" + actionLabel) ? "approved" : null;
+}
+async function apiMutate(path, body, actionLabel){
+  const approval = approvalValue(actionLabel);
+  if (!approval) throw new Error("Not approved: " + actionLabel);
+  return api(path, { method:"POST", headers:{ "content-type":"application/json" },
+                     body: JSON.stringify({ ...body, approval }) });
+}
+async function refreshWorkspace(){
+  try {
+    const w = await api("/api/workspace");
+    workspace = { name: w.name, path: w.workspace };
+    $("wsName").textContent = w.name;
+    $("wsPath").textContent = w.workspace;
+    $("wsPath").title = w.workspace;
+  } catch {
+    $("wsPath").textContent = "Local server not reachable. Launch with: node launch.mjs";
+  }
+}
+
+/* ---------- labels / menus ---------- */
 function refreshLabels(){
   $("modelLabel").textContent = settings.model;
   $("effortLabel").textContent = settings.effort;
@@ -245,8 +328,6 @@ function refreshLabels(){
   $("projectCount").textContent = history.length ? history.length + " runs" : "";
 }
 function setMode(m){ settings.mode = m; saveSettings(); refreshLabels(); }
-
-/* ---------- menus ---------- */
 function closeMenus(){ document.querySelectorAll(".menu").forEach(m=>m.classList.remove("open")); }
 function openMenu(menu, anchor, alignRight=true){
   const was = menu.classList.contains("open");
@@ -260,9 +341,8 @@ function openMenu(menu, anchor, alignRight=true){
   else { menu.style.left = r.left + "px"; menu.style.right = "auto"; }
 }
 document.addEventListener("click", e => {
-  if (!e.target.closest(".menu") && !e.target.closest("#modelBtn,#approveBtn,#chooseProjectBtn,#userRow")) closeMenus();
+  if (!e.target.closest(".menu") && !e.target.closest("#modelBtn,#approveBtn,#userRow")) closeMenus();
 });
-
 function buildModelMenu(){
   const m = $("modelMenu");
   m.innerHTML = "<h4>Model</h4>" + MODELS.map(x =>
@@ -282,8 +362,8 @@ function buildModelMenu(){
 function buildApproveMenu(){
   const m = $("approveMenu");
   const opts = [
-    ["auto","Approve for me","Runs execute without asking"],
-    ["ask","Ask me","Confirm before each run starts"],
+    ["auto","Approve for me","File writes, commands and plugin runs execute without asking"],
+    ["ask","Ask me","Confirm before each file write, command and plugin run"],
   ];
   m.innerHTML = "<h4>Approval mode</h4>" + opts.map(([v,label,note]) =>
     `<button class="item ${settings.approval===v?"selected":""}" data-approval="${v}">
@@ -292,14 +372,6 @@ function buildApproveMenu(){
     settings.approval = b.dataset.approval; saveSettings(); refreshLabels(); buildApproveMenu(); closeMenus();
   });
 }
-function buildProjectMenu(){
-  const m = $("projectMenu");
-  m.innerHTML = `<h4>Project</h4>
-    <button class="item selected"><span>📁 nexus<small>Current repository · local</small></span><span class="tick">✓</span></button>
-    <div class="sep"></div>
-    <button class="item" id="projRoadmap"><span>Open another project…<small>Roadmap — multi-project workspaces</small></span></button>`;
-  m.querySelector("#projRoadmap").onclick = () => { closeMenus(); toast("Multi-project workspaces are on the roadmap. NEXUS currently works in the nexus repo."); };
-}
 function buildSettingsMenu(){
   const m = $("settingsMenu");
   m.innerHTML = `<h4>Settings</h4>
@@ -307,6 +379,7 @@ function buildSettingsMenu(){
     <input type="text" id="endpointInput" value="${esc(settings.endpoint)}">
     <button class="item" id="saveEndpoint"><span>Save endpoint</span></button>
     <button class="item" id="checkProviderBtn"><span>Check provider</span></button>
+    <button class="item" id="openWorkspaceBtn"><span>Change workspace folder</span></button>
     <div class="sep"></div>
     <button class="item" id="clearHistory"><span>Clear run history</span></button>`;
   m.querySelector("#saveEndpoint").onclick = () => {
@@ -314,6 +387,7 @@ function buildSettingsMenu(){
     saveSettings(); closeMenus(); checkProvider(); toast("Endpoint saved.");
   };
   m.querySelector("#checkProviderBtn").onclick = () => { closeMenus(); checkProvider(true); };
+  m.querySelector("#openWorkspaceBtn").onclick = () => { closeMenus(); openPanel("project"); };
   m.querySelector("#clearHistory").onclick = () => {
     history = []; saveHistory(); renderRecents(); refreshLabels(); closeMenus(); toast("Run history cleared.");
   };
@@ -323,60 +397,67 @@ function buildSettingsMenu(){
 async function checkProvider(announce=false){
   const dot = $("providerDot"), txt = $("providerText");
   if (settings.model === "mock"){
-    dot.className = "dot ok"; txt.textContent = "Mock provider · offline";
-    if (announce) toast("Mock provider selected — no model server needed.");
+    dot.className = "dot ok"; txt.textContent = "Mock provider, offline";
+    if (announce) toast("Mock provider selected. No model server needed.");
     return;
   }
-  dot.className = "dot warn"; txt.textContent = "Checking Ollama…";
+  dot.className = "dot warn"; txt.textContent = "Checking Ollama";
   try {
     const res = await fetch(nativeBase() + "/api/tags");
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     const names = (data.models || []).map(x => x.name);
-    const have = names.some(n => n === settings.model || n.startsWith(settings.model + ":") || settings.model.startsWith(n));
-    if (have){ dot.className = "dot ok"; txt.textContent = "Ollama · " + settings.model + " ready"; }
-    else {
-      dot.className = "dot warn";
-      txt.textContent = "Ollama up · run: ollama pull " + settings.model;
-    }
+    const have = names.some(n => n === settings.model || n.startsWith(settings.model + ":"));
+    if (have){ dot.className = "dot ok"; txt.textContent = "Ollama, " + settings.model + " ready"; }
+    else { dot.className = "dot warn"; txt.textContent = "Ollama up. Run: ollama pull " + settings.model; }
     if (announce) toast(txt.textContent);
   } catch {
-    dot.className = "dot bad";
-    txt.textContent = "Ollama unreachable";
-    if (announce) toast("Ollama unreachable at " + nativeBase() + ". Start it (ollama serve); if it is running, restart with OLLAMA_ORIGINS=* so the browser may call it.", 6000);
+    dot.className = "dot bad"; txt.textContent = "Ollama unreachable";
+    if (announce) toast("Ollama unreachable at " + nativeBase() + ". Start it with: ollama serve. If it is running, restart it with OLLAMA_ORIGINS=* set.", 6500);
   }
 }
 
-/* ---------- history / recents ---------- */
+/* ---------- history ---------- */
 function renderRecents(){
   const q = ($("searchInput").value || "").toLowerCase();
   const box = $("recents");
   const items = history.filter(h => !q || h.objective.toLowerCase().includes(q));
   if (!items.length){
-    box.innerHTML = `<div class="empty-note">${history.length ? "No runs match." : "No runs yet — start one."}</div>`;
+    box.innerHTML = `<div class="empty-note">${history.length ? "No runs match." : "No runs yet."}</div>`;
     return;
   }
   box.innerHTML = items.map(h =>
-    `<button class="recent" data-id="${h.id}">
-       <span class="badge ${h.status==="PASS"?"pass":"fail"}">${h.status}</span>${esc(h.objective)}
-       <small>${h.mode === "work" ? "Work" : "Chat"} · ${esc(h.model)} · ${esc(h.effort)} · ${new Date(h.ts).toLocaleString()}</small>
-     </button>`).join("");
-  box.querySelectorAll(".recent").forEach(b => b.onclick = () => openRun(b.dataset.id));
+    `<div class="recent" data-id="${h.id}" role="button" tabindex="0">
+       <span class="grow"><span class="title">${esc(h.objective)}</span>
+       <small>${h.mode === "work" ? "Work" : "Chat"} · ${esc(h.model)} · ${esc(h.effort)} · ${new Date(h.ts).toLocaleString()}</small></span>
+       <span class="badge ${h.status==="PASS"?"pass":"fail"}">${h.status}</span>
+       <button class="del" data-del="${h.id}" title="Delete run">×</button>
+     </div>`).join("");
+  box.querySelectorAll(".recent").forEach(el => el.onclick = e => {
+    if (e.target.closest("[data-del]")) return;
+    openRun(el.dataset.id);
+  });
+  box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    history = history.filter(h => h.id !== b.dataset.del);
+    saveHistory(); renderRecents(); refreshLabels();
+  });
 }
 function openRun(id){
   const h = history.find(x => x.id === id);
   if (!h) return;
-  currentRunId = id;
   showThread();
   const t = $("thread"); t.innerHTML = "";
   addUserMsg(h.objective);
-  for (const s of h.steps) addAgentMsg(s.name, s.text, s.ms, "done");
+  for (const s of h.steps) {
+    if (s.tool) addToolCard(s.name, s.text);
+    else addAgentMsg(s.name, s.text, s.ms, "done");
+  }
   addNote(`${h.mode === "work" ? "Work" : "Chat"} run · ${h.model} · ${h.effort} effort · ${h.status} · ${new Date(h.ts).toLocaleString()}`);
   $("sidebar").classList.remove("open");
   scrollDown();
 }
 
-/* ---------- thread rendering ---------- */
+/* ---------- thread ---------- */
 function showThread(){
   $("emptyState").style.display = "none";
   $("thread").style.display = "flex";
@@ -384,12 +465,12 @@ function showThread(){
 }
 function newRun(){
   if (running) return;
-  currentRunId = null;
   $("thread").innerHTML = "";
   $("thread").style.display = "none";
   $("emptyState").style.display = "block";
   $("underPills").style.display = "flex";
   $("objective").value = "";
+  attachments = []; renderAttachments();
   autoGrow();
   $("sidebar").classList.remove("open");
   $("objective").focus();
@@ -409,6 +490,13 @@ function addAgentMsg(name, text, ms, state){
   $("thread").appendChild(d); scrollDown();
   return d;
 }
+function addToolCard(title, detail){
+  const d = document.createElement("div");
+  d.className = "tool-card";
+  d.innerHTML = `<div class="tool-head">${esc(title)}</div><pre>${esc(detail || "")}</pre>`;
+  $("thread").appendChild(d); scrollDown();
+  return d;
+}
 function addNote(text, isError=false){
   const d = document.createElement("div");
   d.className = "sys-note" + (isError ? " error" : "");
@@ -416,20 +504,39 @@ function addNote(text, isError=false){
   $("thread").appendChild(d); scrollDown();
   return d;
 }
+function renderAttachments(){
+  $("attachments").innerHTML = attachments.map((a,i) =>
+    `<span class="attach-chip">${esc(a.name)}<button data-att="${i}" title="Remove">×</button></span>`).join("");
+  $("attachments").querySelectorAll("[data-att]").forEach(b => b.onclick = () => {
+    attachments.splice(Number(b.dataset.att), 1); renderAttachments();
+  });
+}
 
 /* ---------- model calls ---------- */
-async function streamMock(prompt, onToken){
-  const words = ("[mock] " + prompt.slice(0,160)).split(" ");
+async function streamMock(messages, onToken){
+  const last = messages[messages.length - 1].content;
+  let reply;
+  if (last.includes("TOOL_RESULT") || last.includes("You are the NEXUS agent")) {
+    // Deterministic tool simulation for offline testing.
+    if (!messages.some(m => m.content.includes("TOOL_RESULT list_files")))
+      reply = 'TOOL: {"tool":"list_files","path":"."}';
+    else if (!messages.some(m => m.content.includes("TOOL_RESULT read_file")))
+      reply = 'TOOL: {"tool":"read_file","path":"README.md"}';
+    else
+      reply = "FINAL: Mock run complete. Listed the workspace and read README.md using local tools. Switch to a real model for substantive work.";
+  } else {
+    reply = "[mock] " + last.slice(0, 300);
+  }
   let out = "";
-  for (const w of words){
+  for (const w of reply.split(" ")) {
     if (aborter.signal.aborted) throw new DOMException("Aborted","AbortError");
     out += (out ? " " : "") + w;
     onToken(out);
-    await new Promise(r => setTimeout(r, 24));
+    await new Promise(r => setTimeout(r, 14));
   }
   return out;
 }
-async function streamOllama(prompt, onToken){
+async function streamOllama(messages, onToken){
   const eff = EFFORTS[settings.effort];
   let res;
   try {
@@ -438,20 +545,16 @@ async function streamOllama(prompt, onToken){
       headers: { "content-type": "application/json" },
       signal: aborter.signal,
       body: JSON.stringify({
-        model: settings.model,
-        messages: [{ role: "user", content: prompt }],
-        stream: true,
-        think: eff.think,
+        model: settings.model, messages, stream: true, think: eff.think,
         options: { num_predict: eff.num_predict, temperature: 0.7 },
       }),
     });
   } catch (e) {
     if (e.name === "AbortError") throw e;
     throw new Error("Could not reach Ollama at " + nativeBase() +
-      ". Start it with `ollama serve`; if it is already running, restart it with OLLAMA_ORIGINS=* so the browser is allowed to call it.");
+      ". Start it with: ollama serve. If it is already running, restart it with OLLAMA_ORIGINS=* set so the browser may call it.");
   }
-  if (res.status === 404)
-    throw new Error("Model not found. Pull it first: ollama pull " + settings.model);
+  if (res.status === 404) throw new Error("Model not found. Pull it first: ollama pull " + settings.model);
   if (!res.ok) throw new Error("Ollama returned HTTP " + res.status);
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
@@ -473,17 +576,67 @@ async function streamOllama(prompt, onToken){
   }
   return out;
 }
-function ask(prompt, onToken){
-  return settings.model === "mock" ? streamMock(prompt, onToken) : streamOllama(prompt, onToken);
+function ask(messages, onToken){
+  return settings.model === "mock" ? streamMock(messages, onToken) : streamOllama(messages, onToken);
+}
+
+/* ---------- agent tools ---------- */
+const toolHelp = () =>
+`You are the NEXUS agent working in a local workspace folder: ${workspace.path || "the selected folder"}
+You can use tools. To use one, reply with exactly one line:
+TOOL: {"tool":"<name>", ...arguments}
+Tools:
+- list_files {"path":"."} list a folder in the workspace
+- read_file {"path":"relative/path"} read a text file
+- write_file {"path":"relative/path","content":"..."} create or overwrite a file
+- search_files {"query":"text","mode":"content"} search file contents (mode "name" for filenames)
+- run_command {"command":"..."} run a shell command in the workspace
+- git_status {} show git status
+After each tool you receive a TOOL_RESULT message. When the objective is complete, reply starting with "FINAL:" followed by a concise summary of what you did and found. Prefer reading before writing. Keep answers concise.`;
+
+async function executeTool(call, record){
+  const name = call.tool;
+  let title, detail;
+  if (name === "list_files") {
+    const r = await api("/api/files/tree?path=" + encodeURIComponent(call.path || "."));
+    title = "list_files " + (call.path || ".");
+    detail = r.entries.map(e => (e.type === "dir" ? "[dir] " : "") + e.name).join("\n") || "(empty)";
+  } else if (name === "read_file") {
+    const r = await api("/api/files/read?path=" + encodeURIComponent(call.path));
+    title = "read_file " + call.path;
+    detail = r.content.slice(0, 6000);
+  } else if (name === "write_file") {
+    await apiMutate("/api/files/write", { path: call.path, content: call.content ?? "" },
+      "Write file " + call.path);
+    title = "write_file " + call.path;
+    detail = "Wrote " + String(call.content ?? "").length + " characters.";
+  } else if (name === "search_files") {
+    const r = await api("/api/files/search?q=" + encodeURIComponent(call.query || "") +
+                        "&mode=" + (call.mode === "name" ? "name" : "content"));
+    title = "search_files " + JSON.stringify(call.query || "");
+    detail = r.hits.map(h => h.path + (h.line ? ":" + h.line + " " + h.text : "")).join("\n") || "No matches.";
+  } else if (name === "run_command") {
+    const r = await apiMutate("/api/command", { command: call.command, timeoutMs: 60000 },
+      "Run command: " + call.command);
+    title = "run_command " + call.command;
+    detail = "exit " + r.exitCode + (r.timedOut ? " (timed out)" : "") +
+             "\n" + [r.stdout, r.stderr].filter(Boolean).join("\n").slice(0, 6000);
+  } else if (name === "git_status") {
+    const r = await api("/api/git/status");
+    title = "git_status";
+    detail = r.isRepo ? r.output : "Not a git repository.";
+  } else {
+    throw new Error("Unknown tool: " + name);
+  }
+  addToolCard(title, detail);
+  record.push({ name: title, text: detail, tool: true });
+  return detail;
 }
 
 /* ---------- run ---------- */
 async function run(){
   const objective = $("objective").value.trim();
   if (!objective || running) return;
-  if (settings.approval === "ask" &&
-      !confirm(`Run ${settings.mode === "work" ? "Work (research → plan → summary)" : "Chat"} with ${settings.model} at ${settings.effort} effort?`))
-    return;
   running = true;
   aborter = new AbortController();
   $("sendBtn").style.display = "none";
@@ -491,61 +644,306 @@ async function run(){
   showThread();
   addUserMsg(objective);
   $("objective").value = ""; autoGrow();
-
-  const steps = settings.mode === "chat"
-    ? [["NEXUS", () => objective]]
-    : [
-        ["Research", () => `Research this objective in 2-3 sentences. Objective: ${objective}`],
-        ["Plan",     o => `Given this research: "${o.Research}" — give a concise 3-step plan for: ${objective}`],
-        ["Summary",  o => `Summarise in one sentence. Objective: ${objective}. Research: "${o.Research}". Plan: "${o.Plan}".`],
-      ];
-  const outputs = {}, record = [];
+  const attachText = attachments.map(a => `\n\nAttached file ${a.name}:\n${a.content.slice(0,8000)}`).join("");
+  attachments = []; renderAttachments();
+  const record = [];
   const started = Date.now();
   let status = "PASS";
   try {
-    for (const [name, makePrompt] of steps){
-      const el = addAgentMsg(name, "", null, "running");
-      const body = el.querySelector(".body");
-      const lat = el.querySelector(".lat");
-      const state = el.querySelector(".state");
-      const t0 = Date.now();
-      let firstToken = null;
-      const text = await ask(makePrompt(outputs), partial => {
-        if (firstToken === null){
-          firstToken = Date.now() - t0;
-          lat.textContent = "first token " + (firstToken/1000).toFixed(1) + "s · streaming…";
-        }
-        body.innerHTML = renderMd(partial);
-        scrollDown();
+    if (settings.mode === "chat") {
+      const el = addAgentMsg("NEXUS", "", null, "running");
+      const body = el.querySelector(".body"), lat = el.querySelector(".lat"), state = el.querySelector(".state");
+      const t0 = Date.now(); let first = null;
+      const text = await ask([{ role:"user", content: objective + attachText }], partial => {
+        if (first === null){ first = Date.now()-t0; lat.textContent = "first token " + (first/1000).toFixed(1) + "s"; }
+        body.innerHTML = renderMd(partial); scrollDown();
       });
-      const ms = Date.now() - t0;
-      outputs[name] = text;
-      record.push({ name, text, ms });
       state.className = "state done";
-      lat.textContent = (ms/1000).toFixed(1) + "s" +
-        (firstToken !== null ? " · first token " + (firstToken/1000).toFixed(1) + "s" : "");
+      lat.textContent = ((Date.now()-t0)/1000).toFixed(1) + "s";
       body.innerHTML = renderMd(text);
-      scrollDown();
+      record.push({ name:"NEXUS", text, ms: Date.now()-t0 });
+    } else {
+      const messages = [
+        { role:"system", content: toolHelp() },
+        { role:"user", content: "Objective: " + objective + attachText },
+      ];
+      let finalText = null;
+      for (let step = 1; step <= 8; step++) {
+        const el = addAgentMsg("Step " + step, "", null, "running");
+        const body = el.querySelector(".body"), lat = el.querySelector(".lat"), state = el.querySelector(".state");
+        const t0 = Date.now(); let first = null;
+        const text = await ask(messages, partial => {
+          if (first === null){ first = Date.now()-t0; lat.textContent = "first token " + (first/1000).toFixed(1) + "s"; }
+          body.innerHTML = renderMd(partial); scrollDown();
+        });
+        state.className = "state done";
+        lat.textContent = ((Date.now()-t0)/1000).toFixed(1) + "s";
+        body.innerHTML = renderMd(text);
+        messages.push({ role:"assistant", content: text });
+        const toolMatch = text.match(/TOOL:\s*(\{[\s\S]*\})/);
+        if (toolMatch) {
+          let call;
+          try { call = JSON.parse(toolMatch[1]); }
+          catch { throw new Error("Model produced an invalid tool call: " + toolMatch[1].slice(0,200)); }
+          const result = await executeTool(call, record);
+          messages.push({ role:"user", content: "TOOL_RESULT " + call.tool + ":\n" + result.slice(0,6000) });
+          continue;
+        }
+        finalText = text.replace(/^FINAL:\s*/, "");
+        record.push({ name:"Step " + step, text: finalText, ms: Date.now()-t0 });
+        break;
+      }
+      if (finalText === null) addNote("Stopped after 8 steps without a final answer. Narrow the objective or raise reasoning effort.");
     }
-    addNote(`${settings.mode === "work" ? "DAG complete: research → plan → summary" : "Reply complete"} · ` +
-            `${settings.model} · ${settings.effort} effort · total ${((Date.now()-started)/1000).toFixed(1)}s · PASS`);
+    addNote(`${settings.mode === "work" ? "Work" : "Chat"} run complete · ${settings.model} · ${settings.effort} effort · total ${((Date.now()-started)/1000).toFixed(1)}s`);
   } catch (e) {
     status = "FAILED";
     const runningEl = document.querySelector(".step-label .state.running");
     if (runningEl) runningEl.className = "state failed";
-    if (e.name === "AbortError") addNote("Stopped by user.");
-    else addNote("Failed: " + e.message, true);
+    addNote(e.name === "AbortError" ? "Stopped." : "Failed: " + e.message, e.name !== "AbortError");
   } finally {
     running = false;
     $("sendBtn").style.display = "inline-flex";
     $("stopBtn").style.display = "none";
-    const entry = { id: String(Date.now()), ts: Date.now(), objective,
-                    mode: settings.mode, model: settings.model, effort: settings.effort,
-                    status, steps: record };
-    history.unshift(entry); saveHistory(); renderRecents(); refreshLabels();
-    currentRunId = entry.id;
+    history.unshift({ id: String(Date.now()), ts: Date.now(), objective,
+      mode: settings.mode, model: settings.model, effort: settings.effort, status, steps: record });
+    saveHistory(); renderRecents(); refreshLabels();
     checkProvider();
   }
+}
+
+/* ---------- right panel ---------- */
+let panelView = null;
+function openPanel(view){
+  panelView = view;
+  $("panel").classList.add("open");
+  ({ files: renderFiles, plugins: renderPlugins, skills: renderSkills,
+     project: renderProject, log: renderLog, git: renderGit }[view] || renderFiles)();
+}
+function closePanel(){ $("panel").classList.remove("open"); panelView = null; }
+$("panelClose").onclick = closePanel;
+$("panelBtn").onclick = () => panelView ? closePanel() : openPanel("files");
+
+async function renderFiles(){
+  $("panelTitle").textContent = "Files";
+  const body = $("panelBody");
+  body.innerHTML = `
+    <div class="row-flex"><strong style="flex:1">${esc(workspace.name)}</strong>
+      <button class="panel-btn" id="newFileBtn">New file</button>
+      <button class="panel-btn" id="newFolderBtn">New folder</button></div>
+    <input type="text" id="fileSearch" placeholder="Search file contents">
+    <div id="searchResults"></div>
+    <div id="tree"></div>
+    <div id="fileDetail"></div>`;
+  body.querySelector("#newFileBtn").onclick = async () => {
+    const p = prompt("New file path (relative to workspace):");
+    if (!p) return;
+    try { await apiMutate("/api/files/write", { path:p, content:"" }, "Create file " + p);
+      toast("Created " + p); renderFiles(); }
+    catch (e) { toast(e.message, 5000); }
+  };
+  body.querySelector("#newFolderBtn").onclick = async () => {
+    const p = prompt("New folder path (relative to workspace):");
+    if (!p) return;
+    try { await apiMutate("/api/files/mkdir", { path:p }, "Create folder " + p);
+      toast("Created folder " + p); renderFiles(); }
+    catch (e) { toast(e.message, 5000); }
+  };
+  const search = body.querySelector("#fileSearch");
+  search.addEventListener("keydown", async e => {
+    if (e.key !== "Enter") return;
+    const box = body.querySelector("#searchResults");
+    box.innerHTML = "<p class='empty-note'>Searching</p>";
+    try {
+      const r = await api("/api/files/search?q=" + encodeURIComponent(search.value));
+      box.innerHTML = r.hits.length
+        ? r.hits.map(h => `<div class="hit" data-path="${esc(h.path)}">${esc(h.path)}${h.line ? " :" + h.line : ""}<small>${esc(h.text || "")}</small></div>`).join("")
+        : "<p class='empty-note'>No matches.</p>";
+      box.querySelectorAll(".hit").forEach(el => el.onclick = () => showFile(el.dataset.path));
+    } catch (err) { box.innerHTML = "<p class='empty-note'>" + esc(err.message) + "</p>"; }
+  });
+  await renderTree(body.querySelector("#tree"), ".");
+}
+async function renderTree(container, rel){
+  try {
+    const r = await api("/api/files/tree?path=" + encodeURIComponent(rel));
+    container.innerHTML = r.entries.map(e => {
+      const child = rel === "." ? e.name : rel + "/" + e.name;
+      return `<button class="tree-row" data-path="${esc(child)}" data-type="${e.type}">
+        <span class="kind">${e.type === "dir"
+          ? '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>'
+          : '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>'}</span>
+        ${esc(e.name)}</button><div class="tree-children" data-children="${esc(child)}"></div>`;
+    }).join("") || "<p class='empty-note'>Empty folder.</p>";
+    container.querySelectorAll(".tree-row").forEach(row => row.onclick = async () => {
+      if (row.dataset.type === "dir") {
+        const kids = container.querySelector(`[data-children="${CSS.escape(row.dataset.path)}"]`);
+        if (kids.classList.contains("open")) kids.classList.remove("open");
+        else { kids.classList.add("open"); if (!kids.innerHTML) await renderTree(kids, row.dataset.path); }
+      } else showFile(row.dataset.path);
+    });
+  } catch (e) {
+    container.innerHTML = "<p class='empty-note'>" + esc(e.message) + "</p>";
+  }
+}
+async function showFile(path){
+  const detail = $("fileDetail") || $("panelBody");
+  detail.innerHTML = "<p class='empty-note'>Loading " + esc(path) + "</p>";
+  try {
+    const r = await api("/api/files/read?path=" + encodeURIComponent(path));
+    detail.innerHTML = `
+      <h4 style="margin:14px 0 8px">${esc(path)}</h4>
+      <div class="file-view">${esc(r.content)}</div>
+      <div style="margin-top:8px">
+        <button class="panel-btn" id="editFileBtn">Edit</button>
+        <button class="panel-btn" id="attachFileBtn">Attach to composer</button>
+      </div>`;
+    detail.querySelector("#attachFileBtn").onclick = () => {
+      attachments.push({ name: path, content: r.content });
+      renderAttachments(); toast("Attached " + path);
+    };
+    detail.querySelector("#editFileBtn").onclick = () => {
+      detail.innerHTML = `
+        <h4 style="margin:14px 0 8px">Edit ${esc(path)}</h4>
+        <textarea class="file-edit" id="fileEdit">${esc(r.content)}</textarea>
+        <div style="margin-top:8px">
+          <button class="panel-btn primary" id="saveFileBtn">Save</button>
+          <button class="panel-btn" id="cancelEditBtn">Cancel</button>
+        </div>`;
+      detail.querySelector("#cancelEditBtn").onclick = () => showFile(path);
+      detail.querySelector("#saveFileBtn").onclick = async () => {
+        try {
+          await apiMutate("/api/files/write",
+            { path, content: detail.querySelector("#fileEdit").value }, "Write file " + path);
+          toast("Saved " + path); showFile(path);
+        } catch (e) { toast(e.message, 5000); }
+      };
+    };
+  } catch (e) {
+    detail.innerHTML = "<p class='empty-note'>" + esc(e.message) + "</p>";
+  }
+}
+async function renderPlugins(){
+  $("panelTitle").textContent = "Plugins";
+  const body = $("panelBody");
+  body.innerHTML = "<p class='empty-note'>Loading plugins</p>";
+  try {
+    const { plugins } = await api("/api/plugins");
+    body.innerHTML = (plugins.length ? "" :
+      "<p class='empty-note'>No plugins found. Add one under .nexus/plugins/ in the workspace with a plugin.json or skill.json manifest.</p>") +
+      plugins.map(p => `
+      <div class="card-item">
+        <div class="row-flex"><h4 style="flex:1">${esc(p.name)}</h4>
+          <button class="switch ${p.enabled ? "on" : ""}" data-toggle="${esc(p.id)}" title="Enable or disable"></button></div>
+        <p>${esc(p.description || "")}</p>
+        <div class="meta">${esc(p.source)} · version ${esc(p.version || "-")} · capabilities: ${esc((p.capabilities||[]).join(", ") || "none")}${p.command ? " · command: " + esc(p.command) : ""}</div>
+        ${p.command ? `<button class="panel-btn" data-run="${esc(p.id)}" ${p.enabled ? "" : "disabled"}>Run</button>` : ""}
+        <div class="plugin-out"></div>
+      </div>`).join("");
+    body.querySelectorAll("[data-toggle]").forEach(sw => sw.onclick = async () => {
+      const enable = !sw.classList.contains("on");
+      try {
+        await apiMutate("/api/plugins/toggle", { id: sw.dataset.toggle, enabled: enable },
+          (enable ? "Enable" : "Disable") + " plugin " + sw.dataset.toggle);
+        renderPlugins();
+      } catch (e) { toast(e.message, 5000); }
+    });
+    body.querySelectorAll("[data-run]").forEach(btn => btn.onclick = async () => {
+      const out = btn.parentElement.querySelector(".plugin-out");
+      out.innerHTML = "<p class='empty-note'>Running</p>";
+      try {
+        const r = await apiMutate("/api/plugins/run", { id: btn.dataset.run },
+          "Run plugin " + btn.dataset.run);
+        out.innerHTML = `<div class="file-view">exit ${r.exitCode}\n${esc([r.stdout, r.stderr].filter(Boolean).join("\n"))}</div>`;
+      } catch (e) { out.innerHTML = "<p class='empty-note'>" + esc(e.message) + "</p>"; }
+    });
+  } catch (e) { body.innerHTML = "<p class='empty-note'>" + esc(e.message) + "</p>"; }
+}
+async function renderSkills(){
+  $("panelTitle").textContent = "Skills";
+  const body = $("panelBody");
+  body.innerHTML = "<p class='empty-note'>Loading skills</p>";
+  try {
+    const { skills } = await api("/api/skills");
+    body.innerHTML = (skills.length ? "" :
+      "<p class='empty-note'>No skills found. Add one under .nexus/skills/ in the workspace with a skill.json manifest.</p>") +
+      skills.map((s,i) => `
+      <div class="card-item">
+        <h4>${esc(s.name)}</h4>
+        <p>${esc(s.description || "")}</p>
+        <div class="meta">${esc(s.source)} · version ${esc(s.version || "-")} · capabilities: ${esc((s.capabilities||[]).join(", ") || "none")}</div>
+        <button class="panel-btn" data-skill="${i}">Apply to composer</button>
+      </div>`).join("");
+    body.querySelectorAll("[data-skill]").forEach(btn => btn.onclick = () => {
+      const s = skills[Number(btn.dataset.skill)];
+      const template = s.prompt ||
+        `Use the ${s.name} skill (${(s.capabilities||[]).join(", ") || "no declared capabilities"}). Objective: `;
+      $("objective").value = template;
+      autoGrow(); $("objective").focus();
+      toast("Skill applied: " + s.name);
+    });
+  } catch (e) { body.innerHTML = "<p class='empty-note'>" + esc(e.message) + "</p>"; }
+}
+async function renderProject(startPath){
+  $("panelTitle").textContent = "Choose project";
+  const body = $("panelBody");
+  body.innerHTML = `
+    <p class="empty-note" style="padding-left:0">Current workspace:</p>
+    <div class="file-view">${esc(workspace.path)}</div>
+    <input type="text" id="wsInput" placeholder="Folder path, for example C:\\Users\\maxch\\nexus">
+    <button class="panel-btn primary" id="wsSet">Open folder</button>
+    <h4 style="margin:16px 0 6px">Browse</h4>
+    <div id="browseBox"></div>`;
+  body.querySelector("#wsSet").onclick = () => setWorkspace(body.querySelector("#wsInput").value.trim());
+  await renderBrowse(startPath || workspace.path || "");
+}
+async function renderBrowse(path){
+  const box = $("browseBox");
+  if (!box) return;
+  try {
+    const r = await api("/api/browse?path=" + encodeURIComponent(path));
+    box.innerHTML = `<div class="meta" style="color:var(--faint);margin-bottom:6px">${esc(r.path)}</div>` +
+      (r.parent ? `<button class="tree-row" data-browse="${esc(r.parent)}">.. (parent folder)</button>` : "") +
+      r.dirs.map(d => {
+        const child = r.path.replace(/[\\/]+$/,"") + (r.path.includes("\\") ? "\\" : "/") + d;
+        return `<div class="row-flex"><button class="tree-row" style="flex:1" data-browse="${esc(child)}">${esc(d)}</button>
+                <button class="panel-btn" data-open="${esc(child)}">Open</button></div>`;
+      }).join("");
+    box.querySelectorAll("[data-browse]").forEach(el => el.onclick = () => renderBrowse(el.dataset.browse));
+    box.querySelectorAll("[data-open]").forEach(el => el.onclick = () => setWorkspace(el.dataset.open));
+  } catch (e) { box.innerHTML = "<p class='empty-note'>" + esc(e.message) + "</p>"; }
+}
+async function setWorkspace(path){
+  if (!path) return;
+  try {
+    await api("/api/workspace", { method:"POST", headers:{ "content-type":"application/json" },
+                                  body: JSON.stringify({ path }) });
+    await refreshWorkspace();
+    toast("Workspace: " + workspace.path);
+    renderProject();
+  } catch (e) { toast(e.message, 5000); }
+}
+async function renderLog(){
+  $("panelTitle").textContent = "Action log";
+  const body = $("panelBody");
+  try {
+    const { log } = await api("/api/log");
+    body.innerHTML = log.length
+      ? log.map(l => `<div class="log-row"><b>${esc(l.action)}</b> ${esc(l.detail)}<br><small>${new Date(l.ts).toLocaleString()}</small></div>`).join("")
+      : "<p class='empty-note'>No actions yet this session.</p>";
+  } catch (e) { body.innerHTML = "<p class='empty-note'>" + esc(e.message) + "</p>"; }
+}
+async function renderGit(){
+  $("panelTitle").textContent = "Git";
+  const body = $("panelBody");
+  body.innerHTML = "<p class='empty-note'>Loading git status</p>";
+  try {
+    const [st, diff] = await Promise.all([api("/api/git/status"), api("/api/git/diff")]);
+    body.innerHTML = st.isRepo
+      ? `<h4>Status</h4><div class="file-view">${esc(st.output || "Clean working tree.")}</div>
+         <h4 style="margin-top:14px">Diff summary</h4><div class="file-view">${esc(diff.output || "No unstaged changes.")}</div>`
+      : "<p class='empty-note'>The workspace is not a git repository.</p>";
+  } catch (e) { body.innerHTML = "<p class='empty-note'>" + esc(e.message) + "</p>"; }
 }
 
 /* ---------- wiring ---------- */
@@ -565,16 +963,27 @@ $("modeChat").onclick = () => setMode("chat");
 $("modeWork").onclick = () => setMode("work");
 $("modelBtn").onclick = () => { buildModelMenu(); openMenu($("modelMenu"), $("modelBtn")); };
 $("approveBtn").onclick = () => { buildApproveMenu(); openMenu($("approveMenu"), $("approveBtn"), false); };
-$("chooseProjectBtn").onclick = () => { buildProjectMenu(); openMenu($("projectMenu"), $("chooseProjectBtn"), false); };
-$("projectRow").onclick = () => toast("Project: nexus (local repository). Multi-project workspaces are roadmap.");
 $("userRow").onclick = () => { buildSettingsMenu(); openMenu($("settingsMenu"), $("userRow"), false); };
-$("filesBtn").onclick = () => toast("Files is roadmap: attaching project files as agent context. Nothing is uploaded anywhere today.");
-$("pluginsBtn").onclick = () => toast("Plugins are roadmap: MCP tools and community extensions (see extensions/ in the repo).");
-$("plusBtn").onclick = () => toast("Attachments are roadmap. Type the objective, or paste text into the composer.");
-$("micBtn").onclick = () => toast("Voice input is roadmap.");
-$("bellBtn").onclick = () => toast("No notifications. Run completions appear in Recents.");
-$("shareBtn").onclick = () => toast("Sharing is roadmap. Runs stay in this browser's local storage.");
-$("moreBtn").onclick = () => toast("NEXUS harness · local-first · model-independent. Settings: click your name in the sidebar.");
+$("chooseProjectBtn").onclick = () => openPanel("project");
+$("projectRow").onclick = () => openPanel("project");
+$("filesBtn").onclick = () => openPanel("files");
+$("pluginsBtn").onclick = () => openPanel("plugins");
+$("skillsBtn").onclick = () => openPanel("skills");
+$("logBtn").onclick = () => openPanel("log");
+$("gitBtn").onclick = () => openPanel("git");
+$("plusBtn").onclick = () => {
+  openPanel("files");
+  toast("Pick a file in the Files panel, then Attach to composer. Or choose a file from this computer:");
+  setTimeout(() => { if (confirm("Attach a file from this computer instead?")) $("fileInput").click(); }, 50);
+};
+$("fileInput").addEventListener("change", async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  attachments.push({ name: f.name, content: await f.text() });
+  renderAttachments();
+  toast("Attached " + f.name);
+  e.target.value = "";
+});
 $("searchBtn").onclick = () => {
   const box = $("searchBox");
   box.style.display = box.style.display === "block" ? "none" : "block";
@@ -583,8 +992,41 @@ $("searchBtn").onclick = () => {
 $("searchInput").addEventListener("input", renderRecents);
 $("menuBtn").onclick = () => $("sidebar").classList.toggle("open");
 
+/* voice input */
+(function initMic(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const btn = $("micBtn");
+  if (!SR) {
+    btn.disabled = true;
+    btn.title = "Voice input is not available in this browser";
+    return;
+  }
+  let rec = null;
+  btn.onclick = () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR();
+    rec.lang = "en-GB";
+    rec.interimResults = true;
+    btn.classList.add("recording");
+    btn.title = "Listening. Click to stop.";
+    rec.onresult = e => {
+      let text = "";
+      for (const r of e.results) text += r[0].transcript;
+      $("objective").value = text;
+      autoGrow();
+    };
+    rec.onend = rec.onerror = () => {
+      rec = null;
+      btn.classList.remove("recording");
+      btn.title = "Voice input";
+    };
+    rec.start();
+  };
+})();
+
 refreshLabels();
 renderRecents();
+refreshWorkspace();
 checkProvider();
 autoGrow();
 </script>
