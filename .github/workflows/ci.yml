@@ -14,3 +14,11 @@ jobs:
           node-version: 24
       - name: Run test suite (zero dependencies, no network, no keys)
         run: node --test "tests/*.test.ts"
+
+  env-example:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: VORTEXXXX1886/envparity@v0.2.2
+        with:
+          args: --strict
