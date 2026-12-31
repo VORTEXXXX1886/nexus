@@ -201,6 +201,7 @@ export class OpenAICompatibleProvider implements Provider {
       "content-type": "application/json",
     };
     if (this.#apiKeyEnv) {
+      // envparity-reads OPENAI_API_KEY ANTHROPIC_API_KEY GEMINI_API_KEY DEEPSEEK_API_KEY MISTRAL_API_KEY XAI_API_KEY
       const key = process.env[this.#apiKeyEnv];
       if (!key) {
         throw new Error(
